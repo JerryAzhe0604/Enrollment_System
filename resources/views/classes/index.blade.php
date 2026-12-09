@@ -4,149 +4,153 @@
 
 @section('content')
 
-    <!-- Page Header -->
-    <h1 class="page-title">Class Management</h1>
+<!-- Page Header -->
+<h1 class="page-title">Class Management</h1>
 
-    <p class="page-description">
-        Manage university classes, sections, capacity and lecturers.
-    </p>
-
-
-    <!-- Success Message -->
-    @if (session('success'))
-
-        <div class="alert-success">
-            {{ session('success') }}
-        </div>
-
-    @endif
+<p class="page-description">
+    Manage university classes, sections, capacity and lecturers.
+</p>
 
 
-    <!-- Class Management Card -->
-    <div class="card">
+<!-- Success Message -->
+@if (session('success'))
 
-        <!-- Create Class Button -->
-        <a href="{{ route('classes.create') }}"
-           class="btn btn-primary">
-            + Create New Class
-        </a>
+<div class="alert-success">
+    {{ session('success') }}
+</div>
 
-
-        <!-- Classes Table -->
-        <table>
-
-            <thead>
-
-                <tr>
-                    <th>Class ID</th>
-                    <th>Class Name</th>
-                    <th>Section</th>
-                    <th>Capacity</th>
-                    <th>Lecturer ID</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-
-            </thead>
+@endif
 
 
-            <tbody>
+<!-- Class Management Card -->
+<div class="card">
 
-                @forelse ($classes as $class)
-
-                    <tr>
-
-                        <td>
-                            {{ $class->class_id }}
-                        </td>
-
-                        <td>
-                            {{ $class->class_name }}
-                        </td>
-
-                        <td>
-                            {{ $class->section }}
-                        </td>
-
-                        <td>
-                            {{ $class->capacity }}
-                        </td>
-
-                        <td>
-                            {{ $class->lecturer_id }}
-                        </td>
+    <!-- Create Class Button -->
+    <a href="{{ route('classes.create') }}"
+       class="btn btn-primary">
+        + Create New Class
+    </a>
 
 
-                        <!-- Status -->
-                        <td>
+    <!-- Classes Table -->
+    <table>
 
-                            @if ($class->status == 'Active')
+        <thead>
 
-                                <span class="status-active">
-                                    Active
-                                </span>
+            <tr>
+                <th>Class ID</th>
+                <th>Course Code</th>
+                <th>Class Name</th>
+                <th>Section</th>
+                <th>Capacity</th>
+                <th>Lecturer ID</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
 
-                            @else
-
-                                <span class="status-cancelled">
-                                    {{ $class->status }}
-                                </span>
-
-                            @endif
-
-                        </td>
-
-
-                        <!-- Actions -->
-                        <td>
-
-                            <!-- Edit -->
-                            <a href="{{ route('classes.edit', $class->class_id) }}"
-                               class="btn btn-edit">
-                                Edit
-                            </a>
+        </thead>
 
 
-                            <!-- Delete -->
-                            <form action="{{ route('classes.delete', $class->class_id) }}"
-                                  method="POST"
-                                  style="display: inline;">
+        <tbody>
 
-                                @csrf
-                                @method('DELETE')
+            @forelse ($classes as $class)
 
-                                <button type="submit"
-                                        class="btn btn-delete"
-                                        onclick="return confirm('Are you sure you want to delete this class?')">
-                                    Delete
-                                </button>
+            <tr>
 
-                            </form>
+                <td>
+                    {{ $class->class_id }}
+                </td>
+                <td>
+                    {{ $class->course_code }}
+                </td>
 
-                        </td>
+                <td>
+                    {{ $class->class_name }}
+                </td>
 
-                    </tr>
+                <td>
+                    {{ $class->section }}
+                </td>
 
-                @empty
+                <td>
+                    {{ $class->capacity }}
+                </td>
 
-                    <!-- No Classes -->
-                    <tr>
+                <td>
+                    {{ $class->lecturer_id }}
+                </td>
 
-                        <td colspan="7"
-                            style="text-align: center; padding: 30px; color: #777;">
 
-                            No classes found.
+                <!-- Status -->
+                <td>
 
-                        </td>
+                    @if ($class->status == 'Active')
 
-                    </tr>
+                    <span class="status-active">
+                        Active
+                    </span>
 
-                @endforelse
+                    @else
 
-            </tbody>
+                    <span class="status-cancelled">
+                        {{ $class->status }}
+                    </span>
 
-        </table>
+                    @endif
 
-    </div>
+                </td>
+
+
+                <!-- Actions -->
+                <td>
+
+                    <!-- Edit -->
+                    <a href="{{ route('classes.edit', $class->class_id) }}"
+                       class="btn btn-edit">
+                        Edit
+                    </a>
+
+
+                    <!-- Delete -->
+                    <form action="{{ route('classes.delete', $class->class_id) }}"
+                          method="POST"
+                          style="display: inline;">
+
+                        @csrf
+                        @method('DELETE')
+
+                        <button type="submit"
+                                class="btn btn-delete"
+                                onclick="return confirm('Are you sure you want to delete this class?')">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            @empty
+
+            <!-- No Classes -->
+            <tr>
+
+                <td colspan="7"
+                    style="text-align: center; padding: 30px; color: #777;">
+
+                    No classes found.
+
+                </td>
+
+            </tr>
+
+            @endforelse
+
+        </tbody>
+
+    </table>
+
+</div>
 
 @endsection

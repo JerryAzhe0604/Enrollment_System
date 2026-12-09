@@ -19,6 +19,7 @@ class ClassController extends Controller {
 
     public function store(Request $request) {
         $validated = $request->validate([
+            'course_code' => 'required|max:20',
             'class_name' => 'required|max:100',
             'section' => 'required|max:20',
             'capacity' => 'required|integer|min:1',

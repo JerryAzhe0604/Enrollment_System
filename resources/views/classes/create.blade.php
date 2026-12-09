@@ -35,6 +35,20 @@
 
         @csrf
 
+        <div class="form-group">
+
+            <label for="course_code">
+                Course Code
+            </label>
+
+            <input type="text"
+                   id="course_code"
+                   name="course_code"
+                   class="form-control"
+                   value="{{ old('course_code') }}"
+                   placeholder="Example: CS101">
+
+        </div>
 
         <!-- Class Name -->
         <div class="form-group">
