@@ -290,6 +290,92 @@
                 margin-left: 20px;
             }
 
+            /* Dropdown / Select Field */
+            select {
+                width: 100%;
+                padding: 12px 14px;
+                border: 1px solid #d1d5db;
+                border-radius: 6px;
+                background-color: #ffffff;
+
+                font-size: 15px;
+                font-family: inherit;
+                color: #333;
+
+                cursor: pointer;
+
+                transition: border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+            }
+
+            /* Dropdown when clicked */
+            select:focus {
+                outline: none;
+                border-color: #23466f;
+                box-shadow: 0 0 0 3px rgba(35, 70, 111, 0.12);
+            }
+
+            /* Dropdown hover */
+            select:hover {
+                border-color: #9ca3af;
+            }
+
+            /* Placeholder option */
+            select:invalid {
+                color: #777;
+            }
+
+            /* Dropdown options */
+            select option {
+                color: #333;
+                background-color: #ffffff;
+            }
+
+            /* Search and Filter */
+            .filter-form {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin: 20px 0;
+            }
+
+            .filter-input,
+            .filter-select {
+                height: 42px;
+                padding: 0 12px;
+                border: 1px solid #d1d5db;
+                border-radius: 6px;
+                background: #ffffff;
+                font-size: 14px;
+                font-family: inherit;
+            }
+
+            .filter-input {
+                width: 250px;
+            }
+
+            .filter-select {
+                width: 180px;
+                cursor: pointer;
+            }
+
+            .filter-input:focus,
+            .filter-select:focus {
+                outline: none;
+                border-color: #23466f;
+                box-shadow: 0 0 0 3px rgba(35, 70, 111, 0.12);
+            }
+
+            .btn-reset {
+                background: #6b7280;
+                color: white;
+                text-decoration: none;
+            }
+
+            .btn-reset:hover {
+                background: #4b5563;
+            }
+
         </style>
 
     </head>
@@ -309,6 +395,10 @@
 
                 <a href="#">
                     Dashboard
+                </a>
+                
+                <a href="{{ route('courses.index') }}">
+                    Courses Management
                 </a>
 
                 <a href="{{ route('classes.index') }}">

@@ -3,68 +3,194 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClassModel;
+use App\Models\CourseModel;
 use Illuminate\Http\Request;
+// Command Pattern
+use App\Commands\CreateClassCommand;
+use App\Commands\UpdateClassCommand;
+use App\Commands\DeleteClassCommand;
 
 class ClassController extends Controller {
 
-    public function index() {
-        $classes = ClassModel::all();
+    // READ - Display all classes
+    public function index(Request $request) {
+        // Load course information together with class
+        $query = ClassModel::with('course');
+
+        // Search by Course Code
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+
+            $query->whereHas('course', function ($q) use ($search) {
+                $q->where('course_code', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        // Filter by Section
+        if ($request->filled('section')) {
+            $query->where('section', $request->input('section'));
+        }
+
+        $classes = $query->get();
 
         return view('classes.index', compact('classes'));
     }
 
+    // Show create class form
     public function create() {
-        return view('classes.create');
+        $courses = CourseModel::orderBy('course_code')->get();
+
+        return view('classes.create', compact('courses'));
     }
 
+    // CREATE
     public function store(Request $request) {
         $validated = $request->validate([
-            'course_code' => 'required|max:20',
-            'class_name' => 'required|max:100',
-            'section' => 'required|max:20',
+            'course_id' => 'required|exists:courses,course_id',
+            'section' => 'required|in:Lecture,Practical,Tutorial',
             'capacity' => 'required|integer|min:1',
             'lecturer_id' => 'required|integer',
             'status' => 'required'
         ]);
 
-        ClassModel::create($validated);
+        // Capacity rule
+        if (
+                in_array($validated['section'], ['Practical', 'Tutorial']) &&
+                $validated['capacity'] > 25
+        ) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'capacity' => 'Practical and Tutorial classes cannot have more than 25 students.'
+            ]);
+        }
+
+        // Determine group prefix
+        $prefix = match ($validated['section']) {
+            'Lecture' => 'L',
+            'Practical' => 'P',
+            'Tutorial' => 'T',
+        };
+
+        // Get existing groups for this course + section
+        $existingGroups = ClassModel::where(
+                        'course_id',
+                        $validated['course_id']
+                )
+                ->where('section', $validated['section'])
+                ->pluck('class_group')
+                ->toArray();
+
+        // Find the lowest available group number
+        $groupNumber = 1;
+
+        while (in_array($prefix . $groupNumber, $existingGroups)) {
+            $groupNumber++;
+        }
+
+        // Example: L1, P2, T3
+        $validated['class_group'] = $prefix . $groupNumber;
+
+        // Command Pattern
+        $command = new CreateClassCommand($validated);
+        $command->execute();
 
         return redirect()
                         ->route('classes.index')
                         ->with('success', 'Class created successfully.');
     }
 
-    // Display edit class form
+    // Show edit class form
     public function edit($id) {
         $class = ClassModel::findOrFail($id);
 
-        return view('classes.edit', compact('class'));
+        $courses = CourseModel::orderBy('course_code')->get();
+
+        return view('classes.edit', compact('class', 'courses'));
     }
 
-// Update class
+    // UPDATE
     public function update(Request $request, $id) {
+        // Get the current class before updating
+        $class = ClassModel::findOrFail($id);
+
+        // Validate input
         $validated = $request->validate([
-            'class_name' => 'required|max:100',
-            'section' => 'required|max:20',
+            'course_id' => 'required|exists:courses,course_id',
+            'section' => 'required|in:Lecture,Practical,Tutorial',
             'capacity' => 'required|integer|min:1',
             'lecturer_id' => 'required|integer',
             'status' => 'required'
         ]);
 
-        $class = ClassModel::findOrFail($id);
+        // Capacity rule:
+        // Practical and Tutorial cannot have more than 25 students
+        if (
+                in_array($validated['section'], ['Practical', 'Tutorial']) &&
+                $validated['capacity'] > 25
+        ) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'capacity' => 'Practical and Tutorial classes cannot have more than 25 students.'
+            ]);
+        }
 
-        $class->update($validated);
+        /*
+         * Regenerate the class group only when:
+         * 1. Course changes, OR
+         * 2. Section changes
+         *
+         * Example:
+         * Practical P2 -> Tutorial
+         * System automatically assigns T1, T2, T3...
+         */
+        if (
+                $class->section !== $validated['section'] ||
+                $class->course_id != $validated['course_id']
+        ) {
+
+            // Determine group prefix
+            $prefix = match ($validated['section']) {
+                'Lecture' => 'L',
+                'Practical' => 'P',
+                'Tutorial' => 'T',
+            };
+
+            // Get existing groups from the new Course + Section
+            $existingGroups = ClassModel::where(
+                            'course_id',
+                            $validated['course_id']
+                    )
+                    ->where('section', $validated['section'])
+                    ->where('class_id', '!=', $id)
+                    ->pluck('class_group')
+                    ->toArray();
+
+            // Find the lowest available group number
+            $groupNumber = 1;
+
+            while (in_array($prefix . $groupNumber, $existingGroups)) {
+                $groupNumber++;
+            }
+
+            // Example: L1, P2, T3
+            $validated['class_group'] = $prefix . $groupNumber;
+        }
+
+        // Command Pattern
+        $command = new UpdateClassCommand($id, $validated);
+        $command->execute();
 
         return redirect()
                         ->route('classes.index')
                         ->with('success', 'Class updated successfully.');
     }
 
-    // Delete class
+    // DELETE
     public function delete($id) {
-        $class = ClassModel::findOrFail($id);
-
-        $class->delete();
+        $command = new DeleteClassCommand($id);
+        $command->execute();
 
         return redirect()
                         ->route('classes.index')

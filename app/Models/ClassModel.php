@@ -10,11 +10,28 @@ class ClassModel extends Model {
     protected $primaryKey = 'class_id';
     public $timestamps = false;
     protected $fillable = [
-        'course_code',
-        'class_name',
+        'course_id',
         'section',
+        'class_group',
         'capacity',
         'lecturer_id',
         'status'
     ];
+
+    public function course() {
+        return $this->belongsTo(
+                        CourseModel::class,
+                        'course_id',
+                        'course_id'
+                );
+    }
+
+    public function getDurationAttribute() {
+        return match ($this->section) {
+            'Tutorial' => 1,
+            'Lecture' => 2,
+            'Practical' => 2,
+            default => 0,
+        };
+    }
 }

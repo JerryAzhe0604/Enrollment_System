@@ -12,9 +12,15 @@ return new class extends Migration
 
             $table->increments('class_id');
 
-            $table->string('class_name', 100);
+            $table->unsignedInteger('course_id');
 
             $table->string('section', 20);
+
+            // Automatically generated:
+            // Lecture = L1, L2...
+            // Practical = P1, P2...
+            // Tutorial = T1, T2...
+            $table->string('class_group', 10);
 
             $table->integer('capacity');
 
@@ -22,6 +28,18 @@ return new class extends Migration
 
             $table->string('status', 20);
 
+            $table->foreign('course_id')
+                ->references('course_id')
+                ->on('courses')
+                ->onDelete('restrict')
+                ->onUpdate('cascade');
+
+            // Same group cannot exist twice for the same course + section
+            $table->unique([
+                'course_id',
+                'section',
+                'class_group'
+            ]);
         });
     }
 

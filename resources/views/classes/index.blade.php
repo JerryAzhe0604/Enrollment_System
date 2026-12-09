@@ -25,11 +25,71 @@
 <!-- Class Management Card -->
 <div class="card">
 
-    <!-- Create Class Button -->
-    <a href="{{ route('classes.create') }}"
-       class="btn btn-primary">
-        + Create New Class
-    </a>
+    <!-- Top Actions -->
+    <div class="class-toolbar">
+
+        <!-- Create Class Button -->
+        <a href="{{ route('classes.create') }}"
+           class="btn btn-primary">
+            + Create New Class
+        </a>
+
+
+        <!-- Search and Filter -->
+        <form action="{{ route('classes.index') }}"
+              method="GET"
+              class="filter-form">
+
+            <!-- Search by Course Code -->
+            <input type="text"
+                   name="search"
+                   class="filter-input"
+                   placeholder="Search course code..."
+                   value="{{ request('search') }}">
+
+
+            <!-- Filter by Section -->
+            <select name="section"
+                    class="filter-select">
+
+                <option value="">
+                    All Sections
+                </option>
+
+                <option value="Lecture"
+                        {{ request('section') == 'Lecture' ? 'selected' : '' }}>
+                    Lecture
+                </option>
+
+                <option value="Practical"
+                        {{ request('section') == 'Practical' ? 'selected' : '' }}>
+                    Practical
+                </option>
+
+                <option value="Tutorial"
+                        {{ request('section') == 'Tutorial' ? 'selected' : '' }}>
+                    Tutorial
+                </option>
+
+            </select>
+
+
+            <!-- Search Button -->
+            <button type="submit"
+                    class="btn btn-primary">
+                Search
+            </button>
+
+
+            <!-- Reset Button -->
+            <a href="{{ route('classes.index') }}"
+               class="btn btn-reset">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
 
 
     <!-- Classes Table -->
@@ -38,10 +98,12 @@
         <thead>
 
             <tr>
-                <th>Class ID</th>
+                <th>No.</th>
                 <th>Course Code</th>
-                <th>Class Name</th>
+                <th>Course Name</th>
                 <th>Section</th>
+                <th>Group</th>
+                <th>Duration</th>
                 <th>Capacity</th>
                 <th>Lecturer ID</th>
                 <th>Status</th>
@@ -57,25 +119,49 @@
 
             <tr>
 
+                <!-- Number -->
                 <td>
-                    {{ $class->class_id }}
-                </td>
-                <td>
-                    {{ $class->course_code }}
+                    {{ $loop->iteration }}
                 </td>
 
+
+                <!-- Course Code -->
                 <td>
-                    {{ $class->class_name }}
+                    {{ $class->course->course_code }}
                 </td>
 
+
+                <!-- Course Name -->
+                <td>
+                    {{ $class->course->course_name }}
+                </td>
+
+
+                <!-- Section -->
                 <td>
                     {{ $class->section }}
                 </td>
+                
+                <!-- Class Group -->
+                <td>
+                    {{ $class->class_group }}
+                </td>
 
+
+                <!-- Duration -->
+                <td>
+                    {{ $class->duration }}
+                    {{ $class->duration == 1 ? 'Hour' : 'Hours' }}
+                </td>
+
+
+                <!-- Capacity -->
                 <td>
                     {{ $class->capacity }}
                 </td>
 
+
+                <!-- Lecturer ID -->
                 <td>
                     {{ $class->lecturer_id }}
                 </td>
@@ -131,13 +217,16 @@
 
             </tr>
 
+
             @empty
 
-            <!-- No Classes -->
+            <!-- No Classes Found -->
             <tr>
 
-                <td colspan="7"
-                    style="text-align: center; padding: 30px; color: #777;">
+                <td colspan="10"
+                    style="text-align: center;
+                    padding: 30px;
+                    color: #777;">
 
                     No classes found.
 

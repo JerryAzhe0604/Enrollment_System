@@ -37,33 +37,35 @@
         @csrf
         @method('PUT')
 
+
+        <!-- Course -->
         <div class="form-group">
 
-            <label for="course_code">
-                Course Code
+            <label for="course_id">
+                Course
             </label>
 
-            <input type="text"
-                   id="course_code"
-                   name="course_code"
-                   class="form-control"
-                   value="{{ old('course_code', $class->course_code) }}">
+            <select id="course_id"
+                    name="course_id"
+                    class="form-control"
+                    required>
 
-        </div>
+                <option value="">
+                    -- Select Course --
+                </option>
 
+                @foreach ($courses as $course)
 
-        <!-- Class Name -->
-        <div class="form-group">
+                <option value="{{ $course->course_id }}"
+                        {{ old('course_id', $class->course_id) == $course->course_id ? 'selected' : '' }}>
 
-            <label for="class_name">
-                Class Name
-            </label>
+                    {{ $course->course_code }} - {{ $course->course_name }}
 
-            <input type="text"
-                   id="class_name"
-                   name="class_name"
-                   class="form-control"
-                   value="{{ old('class_name', $class->class_name) }}">
+                </option>
+
+                @endforeach
+
+            </select>
 
         </div>
 
@@ -75,11 +77,59 @@
                 Section
             </label>
 
+            <select id="section"
+                    name="section"
+                    class="form-control"
+                    required>
+
+                <option value="Lecture"
+                        {{ old('section', $class->section) == 'Lecture' ? 'selected' : '' }}>
+                    Lecture
+                </option>
+
+                <option value="Practical"
+                        {{ old('section', $class->section) == 'Practical' ? 'selected' : '' }}>
+                    Practical
+                </option>
+
+                <option value="Tutorial"
+                        {{ old('section', $class->section) == 'Tutorial' ? 'selected' : '' }}>
+                    Tutorial
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+            <label>Class Group</label>
+
             <input type="text"
-                   id="section"
-                   name="section"
                    class="form-control"
-                   value="{{ old('section', $class->section) }}">
+                   value="{{ $class->class_group }}"
+                   readonly>
+
+            <small class="form-help">
+                Class group is assigned automatically and cannot be changed.
+            </small>
+        </div>
+
+
+        <!-- Duration -->
+        <div class="form-group">
+
+            <label for="duration">
+                Duration
+            </label>
+
+            <input type="text"
+                   id="duration"
+                   class="form-control"
+                   readonly>
+
+            <small class="form-help">
+                Duration is automatically determined by the section.
+            </small>
 
         </div>
 
@@ -96,7 +146,8 @@
                    name="capacity"
                    class="form-control"
                    min="1"
-                   value="{{ old('capacity', $class->capacity) }}">
+                   value="{{ old('capacity', $class->capacity) }}"
+                   required>
 
         </div>
 
@@ -112,7 +163,8 @@
                    id="lecturer_id"
                    name="lecturer_id"
                    class="form-control"
-                   value="{{ old('lecturer_id', $class->lecturer_id) }}">
+                   value="{{ old('lecturer_id', $class->lecturer_id) }}"
+                   required>
 
             <small class="form-help">
                 Lecturer selection will be changed to a dropdown later.
@@ -130,7 +182,8 @@
 
             <select id="status"
                     name="status"
-                    class="form-control">
+                    class="form-control"
+                    required>
 
                 <option value="Active"
                         {{ old('status', $class->status) == 'Active' ? 'selected' : '' }}>
@@ -165,5 +218,32 @@
     </form>
 
 </div>
+
+
+<!-- Automatically show duration -->
+<script>
+
+    const sectionSelect = document.getElementById('section');
+    const durationInput = document.getElementById('duration');
+
+    function updateDuration() {
+
+        const section = sectionSelect.value;
+
+        if (section === 'Tutorial') {
+            durationInput.value = '1 Hour';
+        } else if (section === 'Lecture' || section === 'Practical') {
+            durationInput.value = '2 Hours';
+        } else {
+            durationInput.value = '';
+        }
+    }
+
+    sectionSelect.addEventListener('change', updateDuration);
+
+    // Show existing class duration when page loads
+    updateDuration();
+
+</script>
 
 @endsection

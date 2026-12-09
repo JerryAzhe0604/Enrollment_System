@@ -10,7 +10,6 @@
     Create a new class for the enrollment system.
 </p>
 
-
 <div class="card">
 
     <!-- Validation Errors -->
@@ -35,34 +34,35 @@
 
         @csrf
 
+
+        <!-- Course -->
         <div class="form-group">
 
-            <label for="course_code">
-                Course Code
+            <label for="course_id">
+                Course
             </label>
 
-            <input type="text"
-                   id="course_code"
-                   name="course_code"
-                   class="form-control"
-                   value="{{ old('course_code') }}"
-                   placeholder="Example: CS101">
+            <select id="course_id"
+                    name="course_id"
+                    class="form-control"
+                    required>
 
-        </div>
+                <option value="">
+                    -- Select Course --
+                </option>
 
-        <!-- Class Name -->
-        <div class="form-group">
+                @foreach ($courses as $course)
 
-            <label for="class_name">
-                Class Name
-            </label>
+                <option value="{{ $course->course_id }}"
+                        {{ old('course_id') == $course->course_id ? 'selected' : '' }}>
 
-            <input type="text"
-                   id="class_name"
-                   name="class_name"
-                   class="form-control"
-                   value="{{ old('class_name') }}"
-                   placeholder="Enter class name">
+                    {{ $course->course_code }} - {{ $course->course_name }}
+
+                </option>
+
+                @endforeach
+
+            </select>
 
         </div>
 
@@ -74,12 +74,66 @@
                 Section
             </label>
 
+            <select id="section"
+                    name="section"
+                    class="form-control"
+                    required>
+
+                <option value="">
+                    -- Select Section --
+                </option>
+
+                <option value="Lecture"
+                        {{ old('section') == 'Lecture' ? 'selected' : '' }}>
+                    Lecture
+                </option>
+
+                <option value="Practical"
+                        {{ old('section') == 'Practical' ? 'selected' : '' }}>
+                    Practical
+                </option>
+
+                <option value="Tutorial"
+                        {{ old('section') == 'Tutorial' ? 'selected' : '' }}>
+                    Tutorial
+                </option>
+
+            </select>
+
+        </div>
+
+        <!-- Class Group -->
+        <div class="form-group">
+            <label for="class_group">Class Group</label>
+
             <input type="text"
-                   id="section"
-                   name="section"
+                   id="class_group"
                    class="form-control"
-                   value="{{ old('section') }}"
-                   placeholder="Example: A">
+                   value="Select a section first"
+                   readonly>
+
+            <small class="form-help">
+                The class group will be assigned automatically.
+            </small>
+        </div>
+
+
+        <!-- Duration -->
+        <div class="form-group">
+
+            <label>
+                Duration
+            </label>
+
+            <input type="text"
+                   id="duration"
+                   class="form-control"
+                   value="Select a section first"
+                   readonly>
+
+            <small class="form-help">
+                Duration is automatically determined by the section.
+            </small>
 
         </div>
 
@@ -97,7 +151,8 @@
                    class="form-control"
                    min="1"
                    value="{{ old('capacity') }}"
-                   placeholder="Example: 30">
+                   placeholder="Example: 30"
+                   required>
 
         </div>
 
@@ -114,7 +169,8 @@
                    name="lecturer_id"
                    class="form-control"
                    value="{{ old('lecturer_id') }}"
-                   placeholder="Enter lecturer ID">
+                   placeholder="Enter lecturer ID"
+                   required>
 
             <small class="form-help">
                 Lecturer selection will be changed to a dropdown later.
@@ -132,10 +188,11 @@
 
             <select id="status"
                     name="status"
-                    class="form-control">
+                    class="form-control"
+                    required>
 
                 <option value="Active"
-                        {{ old('status') == 'Active' ? 'selected' : '' }}>
+                        {{ old('status', 'Active') == 'Active' ? 'selected' : '' }}>
                     Active
                 </option>
 
@@ -167,5 +224,50 @@
     </form>
 
 </div>
+
+
+<!-- Automatically show duration -->
+<script>
+    const sectionSelect = document.getElementById('section');
+    const durationInput = document.getElementById('duration');
+    const capacityInput = document.getElementById('capacity');
+    const groupInput = document.getElementById('class_group');
+
+    function updateSectionRules() {
+
+        const section = sectionSelect.value;
+
+        // Duration + Group Preview
+        if (section === 'Lecture') {
+            durationInput.value = '2 Hours';
+            groupInput.value = 'Automatically assigned';
+        } else if (section === 'Practical') {
+            durationInput.value = '2 Hours';
+            groupInput.value = 'Automatically assigned';
+        } else if (section === 'Tutorial') {
+            durationInput.value = '1 Hour';
+            groupInput.value = 'Automatically assigned';
+        } else {
+            durationInput.value = 'Select a section first';
+            groupInput.value = 'Select a section first';
+        }
+
+        // Capacity Rule
+        if (section === 'Practical' || section === 'Tutorial') {
+
+            capacityInput.max = 25;
+
+            if (parseInt(capacityInput.value) > 25) {
+                capacityInput.value = 25;
+            }
+        } else {
+            capacityInput.removeAttribute('max');
+        }
+    }
+
+    sectionSelect.addEventListener('change', updateSectionRules);
+
+    updateSectionRules();
+</script>
 
 @endsection
