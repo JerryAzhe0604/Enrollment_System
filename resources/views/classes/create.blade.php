@@ -1,76 +1,157 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>Create Class</title>
-</head>
+@extends('layouts.app')
 
-<body>
+@section('title', 'Create Class')
 
-    <h2>Create Class</h2>
+@section('content')
 
+<h1 class="page-title">Create Class</h1>
+
+<p class="page-description">
+    Create a new class for the enrollment system.
+</p>
+
+
+<div class="card">
+
+    <!-- Validation Errors -->
     @if ($errors->any())
-        <div>
-            <strong>Please correct the following:</strong>
 
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
+    <div class="alert-error">
+
+        <strong>Please correct the following:</strong>
+
+        <ul>
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+
+    </div>
+
     @endif
+
 
     <form action="{{ route('classes.store') }}" method="POST">
 
         @csrf
 
-        <p>
-            Class Name:
+
+        <!-- Class Name -->
+        <div class="form-group">
+
+            <label for="class_name">
+                Class Name
+            </label>
+
             <input type="text"
+                   id="class_name"
                    name="class_name"
-                   value="{{ old('class_name') }}">
-        </p>
+                   class="form-control"
+                   value="{{ old('class_name') }}"
+                   placeholder="Enter class name">
 
-        <p>
-            Section:
+        </div>
+
+
+        <!-- Section -->
+        <div class="form-group">
+
+            <label for="section">
+                Section
+            </label>
+
             <input type="text"
+                   id="section"
                    name="section"
-                   value="{{ old('section') }}">
-        </p>
+                   class="form-control"
+                   value="{{ old('section') }}"
+                   placeholder="Example: A">
 
-        <p>
-            Capacity:
+        </div>
+
+
+        <!-- Capacity -->
+        <div class="form-group">
+
+            <label for="capacity">
+                Capacity
+            </label>
+
             <input type="number"
+                   id="capacity"
                    name="capacity"
+                   class="form-control"
                    min="1"
-                   value="{{ old('capacity') }}">
-        </p>
+                   value="{{ old('capacity') }}"
+                   placeholder="Example: 30">
 
-        <p>
-            Lecturer ID:
+        </div>
+
+
+        <!-- Lecturer ID -->
+        <div class="form-group">
+
+            <label for="lecturer_id">
+                Lecturer ID
+            </label>
+
             <input type="number"
+                   id="lecturer_id"
                    name="lecturer_id"
-                   value="{{ old('lecturer_id') }}">
-        </p>
+                   class="form-control"
+                   value="{{ old('lecturer_id') }}"
+                   placeholder="Enter lecturer ID">
 
-        <p>
-            Status:
-            <select name="status">
-                <option value="Active">Active</option>
-                <option value="Cancelled">Cancelled</option>
+            <small class="form-help">
+                Lecturer selection will be changed to a dropdown later.
+            </small>
+
+        </div>
+
+
+        <!-- Status -->
+        <div class="form-group">
+
+            <label for="status">
+                Status
+            </label>
+
+            <select id="status"
+                    name="status"
+                    class="form-control">
+
+                <option value="Active"
+                        {{ old('status') == 'Active' ? 'selected' : '' }}>
+                    Active
+                </option>
+
+                <option value="Cancelled"
+                        {{ old('status') == 'Cancelled' ? 'selected' : '' }}>
+                    Cancelled
+                </option>
+
             </select>
-        </p>
 
-        <p>
-            <button type="submit">Create Class</button>
-        </p>
+        </div>
+
+
+        <!-- Buttons -->
+        <div class="form-actions">
+
+            <a href="{{ route('classes.index') }}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Create Class
+            </button>
+
+        </div>
 
     </form>
 
-    <p>
-        <a href="{{ route('classes.index') }}">Back to Class Management</a>
-    </p>
+</div>
 
-</body>
-</html>
+@endsection

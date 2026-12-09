@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>@yield('title', 'Enrollment System')</title>
+
+        <style>
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                background-color: #f4f6f9;
+                color: #333;
+            }
+
+            /* =========================
+               Sidebar
+            ========================== */
+
+            .sidebar {
+                width: 240px;
+                height: 100vh;
+                position: fixed;
+                left: 0;
+                top: 0;
+                background-color: #1e3a5f;
+                color: white;
+            }
+
+            .sidebar-title {
+                padding: 25px 20px;
+                font-size: 20px;
+                font-weight: bold;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .sidebar-menu {
+                padding: 20px 0;
+            }
+
+            .sidebar-menu a {
+                display: block;
+                padding: 14px 20px;
+                color: #dce6f2;
+                text-decoration: none;
+            }
+
+            .sidebar-menu a:hover {
+                background-color: #294f7a;
+                color: white;
+            }
+
+
+            /* =========================
+               Main Area
+            ========================== */
+
+            .main {
+                margin-left: 240px;
+                min-height: 100vh;
+            }
+
+
+            /* =========================
+               Topbar
+            ========================== */
+
+            .topbar {
+                height: 65px;
+                background-color: white;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 30px;
+                border-bottom: 1px solid #ddd;
+            }
+
+            .topbar-title {
+                font-weight: bold;
+                color: #1e3a5f;
+            }
+
+            .admin-name {
+                color: #555;
+            }
+
+
+            /* =========================
+               Page Content
+            ========================== */
+
+            .content {
+                padding: 30px;
+            }
+
+            .page-title {
+                margin-bottom: 5px;
+                color: #1e3a5f;
+            }
+
+            .page-description {
+                color: #777;
+                margin-bottom: 25px;
+            }
+
+
+            /* =========================
+               Card
+            ========================== */
+
+            .card {
+                background-color: white;
+                border-radius: 8px;
+                padding: 25px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            }
+
+
+            /* =========================
+               Buttons
+            ========================== */
+
+            .btn {
+                display: inline-block;
+                padding: 9px 15px;
+                border-radius: 5px;
+                border: none;
+                cursor: pointer;
+                text-decoration: none;
+                font-size: 14px;
+            }
+
+            .btn-primary {
+                background-color: #1e3a5f;
+                color: white;
+            }
+
+            .btn-primary:hover {
+                background-color: #294f7a;
+            }
+
+            .btn-edit {
+                background-color: #f0ad4e;
+                color: white;
+            }
+
+            .btn-delete {
+                background-color: #d9534f;
+                color: white;
+            }
+
+
+            /* =========================
+               Table
+            ========================== */
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+
+            th {
+                background-color: #f5f7fa;
+                text-align: left;
+                padding: 13px;
+                border-bottom: 2px solid #ddd;
+                color: #555;
+            }
+
+            td {
+                padding: 13px;
+                border-bottom: 1px solid #eee;
+            }
+
+            tr:hover {
+                background-color: #fafafa;
+            }
+
+
+            /* =========================
+               Status
+            ========================== */
+
+            .status-active {
+                background-color: #d4edda;
+                color: #155724;
+                padding: 5px 10px;
+                border-radius: 20px;
+                font-size: 13px;
+            }
+
+            .status-cancelled {
+                background-color: #f8d7da;
+                color: #721c24;
+                padding: 5px 10px;
+                border-radius: 20px;
+                font-size: 13px;
+            }
+
+
+            /* =========================
+               Alert
+            ========================== */
+
+            .alert-success {
+                background-color: #d4edda;
+                color: #155724;
+                padding: 12px 15px;
+                margin-bottom: 20px;
+                border-radius: 5px;
+            }
+
+            /* =========================
+       Forms
+    ========================== */
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: bold;
+                color: #444;
+            }
+
+            .form-control {
+                width: 100%;
+                padding: 11px 12px;
+                border: 1px solid #ccc;
+                border-radius: 5px;
+                font-size: 14px;
+                background-color: white;
+            }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #1e3a5f;
+            }
+
+            .form-help {
+                display: block;
+                margin-top: 6px;
+                color: #888;
+                font-size: 12px;
+            }
+
+
+            /* Form Buttons */
+
+            .form-actions {
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
+                margin-top: 25px;
+            }
+
+            .btn-secondary {
+                background-color: #6c757d;
+                color: white;
+            }
+
+            .btn-secondary:hover {
+                background-color: #5a6268;
+            }
+
+
+            /* Error Message */
+
+            .alert-error {
+                background-color: #f8d7da;
+                color: #721c24;
+                padding: 15px 20px;
+                margin-bottom: 20px;
+                border-radius: 5px;
+            }
+
+            .alert-error ul {
+                margin-top: 10px;
+                margin-left: 20px;
+            }
+
+        </style>
+
+    </head>
+
+
+    <body>
+
+        <!-- Sidebar -->
+
+        <div class="sidebar">
+
+            <div class="sidebar-title">
+                Enrollment System
+            </div>
+
+            <div class="sidebar-menu">
+
+                <a href="#">
+                    Dashboard
+                </a>
+
+                <a href="{{ route('classes.index') }}">
+                    Class Management
+                </a>
+
+                <a href="#">
+                    Class Schedule
+                </a>
+
+                <a href="#">
+                    Students
+                </a>
+
+                <a href="#">
+                    Enrollment
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- Main -->
+
+        <div class="main">
+
+            <!-- Topbar -->
+
+            <div class="topbar">
+
+                <div class="topbar-title">
+                    University Enrollment Management System
+                </div>
+
+                <div class="admin-name">
+                    Admin
+                </div>
+
+            </div>
+
+
+            <!-- Page-specific content -->
+
+            <div class="content">
+
+                @yield('content')
+
+            </div>
+
+        </div>
+
+    </body>
+
+</html>
