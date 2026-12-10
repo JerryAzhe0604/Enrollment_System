@@ -1,4 +1,5 @@
 <?php
+use App\Http\Controllers\UserController;
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ClassController;
@@ -47,3 +48,30 @@ Route::put('/courses/{id}', [CourseController::class, 'update'])
 
 Route::delete('/courses/{id}', [CourseController::class, 'delete'])
     ->name('courses.delete');
+
+// User Management: no public registration or email-verification routes.
+// Login also accepts valid credentials when switching an existing account.
+Route::get('/login',[UserController::class,'loginForm'])->name('login');
+Route::post('/login',[UserController::class,'login'])->middleware('throttle:10,1')->name('login.store');
+
+Route::middleware('guest')->group(function(){
+    Route::get('/forgot-password',[UserController::class,'forgotForm'])->name('password.request');
+    Route::post('/forgot-password',[UserController::class,'sendReset'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}',[UserController::class,'resetForm'])->name('password.reset');
+    Route::post('/reset-password',[UserController::class,'resetPassword'])->middleware('throttle:6,1')->name('password.update');
+});
+Route::middleware('auth')->group(function(){
+    Route::post('/logout',[UserController::class,'logout'])->name('logout');
+    Route::get('/account',[UserController::class,'profile'])->name('account.home');
+    Route::get('/profile',[UserController::class,'profile'])->name('profile.edit');
+    Route::patch('/profile',[UserController::class,'updateProfile'])->name('profile.update');
+    Route::put('/profile/password',[UserController::class,'changePassword'])->middleware('throttle:6,1')->name('profile.password');
+    Route::get('/account-history',[UserController::class,'history'])->name('history.index');
+    Route::get('/users',[UserController::class,'index'])->name('users.index');
+    Route::get('/users/create',[UserController::class,'create'])->name('users.create');
+    Route::post('/users',[UserController::class,'store'])->name('users.store');
+    Route::get('/users/{user}',[UserController::class,'show'])->whereNumber('user')->name('users.show');
+    Route::get('/users/{user}/edit',[UserController::class,'edit'])->whereNumber('user')->name('users.edit');
+    Route::put('/users/{user}',[UserController::class,'update'])->whereNumber('user')->name('users.update');
+    Route::patch('/users/{user}/status',[UserController::class,'changeStatus'])->whereNumber('user')->name('users.status');
+});
