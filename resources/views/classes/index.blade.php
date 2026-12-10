@@ -105,7 +105,7 @@
                 <th>Group</th>
                 <th>Duration</th>
                 <th>Capacity</th>
-                <th>Lecturer ID</th>
+                <th>Lecturer</th>
                 <th>Status</th>
                 <th>Actions</th>
             </tr>
@@ -141,7 +141,7 @@
                 <td>
                     {{ $class->section }}
                 </td>
-                
+
                 <!-- Class Group -->
                 <td>
                     {{ $class->class_group }}
@@ -161,9 +161,21 @@
                 </td>
 
 
-                <!-- Lecturer ID -->
-                <td>
-                    {{ $class->lecturer_id }}
+                <!-- Lecturer -->
+                <td class="lecturer-cell">
+                    @if ($class->lecturer)
+                    <div class="lecturer-info">
+                        <span class="lecturer-name">
+                            {{ $class->lecturer->name }}
+                        </span>
+
+                        <span class="lecturer-id">
+                            {{ $class->lecturer->university_id }}
+                        </span>
+                    </div>
+                    @else
+                    <span class="text-muted">Not assigned</span>
+                    @endif
                 </td>
 
 
@@ -189,30 +201,28 @@
 
                 <!-- Actions -->
                 <td>
+                    <div class="table-actions">
 
-                    <!-- Edit -->
-                    <a href="{{ route('classes.edit', $class->class_id) }}"
-                       class="btn btn-edit">
-                        Edit
-                    </a>
+                        <a href="{{ route('classes.edit', $class->class_id) }}"
+                           class="btn btn-edit">
+                            Edit
+                        </a>
 
+                        <form action="{{ route('classes.delete', $class->class_id) }}"
+                              method="POST">
 
-                    <!-- Delete -->
-                    <form action="{{ route('classes.delete', $class->class_id) }}"
-                          method="POST"
-                          style="display: inline;">
+                            @csrf
+                            @method('DELETE')
 
-                        @csrf
-                        @method('DELETE')
+                            <button type="submit"
+                                    class="btn btn-delete"
+                                    onclick="return confirm('Are you sure you want to delete this class?')">
+                                Delete
+                            </button>
 
-                        <button type="submit"
-                                class="btn btn-delete"
-                                onclick="return confirm('Are you sure you want to delete this class?')">
-                            Delete
-                        </button>
+                        </form>
 
-                    </form>
-
+                    </div>
                 </td>
 
             </tr>

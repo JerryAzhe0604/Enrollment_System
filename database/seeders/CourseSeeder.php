@@ -14,13 +14,13 @@ class CourseSeeder extends Seeder
                 'course_code' => 'BMIT3173',
                 'course_name' => 'Interactive Programming',
                 'course_type' => 'Main Course',
-                'credit_hour' => 3,
+                'credit_hour' => 5,
             ],
             [
                 'course_code' => 'BMIT3571',
                 'course_name' => 'Introduction to Programming',
                 'course_type' => 'Main Course',
-                'credit_hour' => 3,
+                'credit_hour' => 5,
             ],
         ]);
     }

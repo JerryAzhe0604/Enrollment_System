@@ -1,77 +1,110 @@
 <?php
-use App\Http\Controllers\UserController;
 
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\ClassScheduleController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
 Route::get('/classes', [ClassController::class, 'index'])
-    ->name('classes.index');
+        ->name('classes.index');
 
 Route::get('/classes/create', [ClassController::class, 'create'])
-    ->name('classes.create');
+        ->name('classes.create');
 
 Route::post('/classes', [ClassController::class, 'store'])
-    ->name('classes.store');
+        ->name('classes.store');
 
 Route::get('/classes/{id}/edit', [ClassController::class, 'edit'])
-    ->name('classes.edit');
+        ->name('classes.edit');
 
 Route::put('/classes/{id}', [ClassController::class, 'update'])
-    ->name('classes.update');
+        ->name('classes.update');
 
 Route::delete('/classes/{id}', [ClassController::class, 'delete'])
-    ->name('classes.delete');
+        ->name('classes.delete');
 
 Route::put('/classes/{id}/reactivate', [ClassController::class, 'reactivate'])
-    ->name('classes.reactivate');
+        ->name('classes.reactivate');
 
 // Course Management
 Route::get('/courses', [CourseController::class, 'index'])
-    ->name('courses.index');
+        ->name('courses.index');
 
 Route::get('/courses/create', [CourseController::class, 'create'])
-    ->name('courses.create');
+        ->name('courses.create');
 
 Route::post('/courses', [CourseController::class, 'store'])
-    ->name('courses.store');
+        ->name('courses.store');
 
 Route::get('/courses/{id}/edit', [CourseController::class, 'edit'])
-    ->name('courses.edit');
+        ->name('courses.edit');
 
 Route::put('/courses/{id}', [CourseController::class, 'update'])
-    ->name('courses.update');
+        ->name('courses.update');
 
 Route::delete('/courses/{id}', [CourseController::class, 'delete'])
-    ->name('courses.delete');
+        ->name('courses.delete');
+// =====================================================
+// Class Schedule Management - Access Control
+// =====================================================
+// All logged-in users can VIEW class schedules
+Route::middleware('auth')->group(function () {
+
+    //normal schedule list
+    Route::get('/class-schedules', [ClassScheduleController::class, 'index'])
+            ->name('class-schedules.index');
+});
+
+// Only ADMIN can manage class schedules
+Route::middleware(['auth', 'admin'])->group(function () {
+
+    // Create
+    Route::get('/class-schedules/create', [ClassScheduleController::class, 'create'])
+            ->name('class-schedules.create');
+
+    Route::post('/class-schedules', [ClassScheduleController::class, 'store'])
+            ->name('class-schedules.store');
+
+    // Edit
+    Route::get('/class-schedules/{id}/edit', [ClassScheduleController::class, 'edit'])
+            ->name('class-schedules.edit');
+
+    Route::put('/class-schedules/{id}', [ClassScheduleController::class, 'update'])
+            ->name('class-schedules.update');
+
+    // Delete
+    Route::delete('/class-schedules/{id}', [ClassScheduleController::class, 'delete'])
+            ->name('class-schedules.delete');
+});
 
 // User Management: no public registration or email-verification routes.
 // Login also accepts valid credentials when switching an existing account.
-Route::get('/login',[UserController::class,'loginForm'])->name('login');
-Route::post('/login',[UserController::class,'login'])->middleware('throttle:10,1')->name('login.store');
+Route::get('/login', [UserController::class, 'loginForm'])->name('login');
+Route::post('/login', [UserController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
 
-Route::middleware('guest')->group(function(){
-    Route::get('/forgot-password',[UserController::class,'forgotForm'])->name('password.request');
-    Route::post('/forgot-password',[UserController::class,'sendReset'])->middleware('throttle:6,1')->name('password.email');
-    Route::get('/reset-password/{token}',[UserController::class,'resetForm'])->name('password.reset');
-    Route::post('/reset-password',[UserController::class,'resetPassword'])->middleware('throttle:6,1')->name('password.update');
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [UserController::class, 'forgotForm'])->name('password.request');
+    Route::post('/forgot-password', [UserController::class, 'sendReset'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}', [UserController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [UserController::class, 'resetPassword'])->middleware('throttle:6,1')->name('password.update');
 });
-Route::middleware('auth')->group(function(){
-    Route::post('/logout',[UserController::class,'logout'])->name('logout');
-    Route::get('/account',[UserController::class,'profile'])->name('account.home');
-    Route::get('/profile',[UserController::class,'profile'])->name('profile.edit');
-    Route::patch('/profile',[UserController::class,'updateProfile'])->name('profile.update');
-    Route::put('/profile/password',[UserController::class,'changePassword'])->middleware('throttle:6,1')->name('profile.password');
-    Route::get('/account-history',[UserController::class,'history'])->name('history.index');
-    Route::get('/users',[UserController::class,'index'])->name('users.index');
-    Route::get('/users/create',[UserController::class,'create'])->name('users.create');
-    Route::post('/users',[UserController::class,'store'])->name('users.store');
-    Route::get('/users/{user}',[UserController::class,'show'])->whereNumber('user')->name('users.show');
-    Route::get('/users/{user}/edit',[UserController::class,'edit'])->whereNumber('user')->name('users.edit');
-    Route::put('/users/{user}',[UserController::class,'update'])->whereNumber('user')->name('users.update');
-    Route::patch('/users/{user}/status',[UserController::class,'changeStatus'])->whereNumber('user')->name('users.status');
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [UserController::class, 'logout'])->name('logout');
+    Route::get('/account', [UserController::class, 'profile'])->name('account.home');
+    Route::get('/profile', [UserController::class, 'profile'])->name('profile.edit');
+    Route::patch('/profile', [UserController::class, 'updateProfile'])->name('profile.update');
+    Route::put('/profile/password', [UserController::class, 'changePassword'])->middleware('throttle:6,1')->name('profile.password');
+    Route::get('/account-history', [UserController::class, 'history'])->name('history.index');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::get('/users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('users.show');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->whereNumber('user')->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
+    Route::patch('/users/{user}/status', [UserController::class, 'changeStatus'])->whereNumber('user')->name('users.status');
 });

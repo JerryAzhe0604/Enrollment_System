@@ -376,6 +376,116 @@
                 background: #4b5563;
             }
 
+            /* Class table */
+            .card table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .card table th {
+                text-align: left;
+                font-size: 14px;
+                font-weight: 600;
+                color: #4b5563;
+                padding: 16px 18px;
+                background: #f8fafc;
+                border-bottom: 1px solid #e5e7eb;
+                white-space: nowrap;
+            }
+
+            .card table td {
+                padding: 18px;
+                vertical-align: middle;
+                border-bottom: 1px solid #edf0f3;
+            }
+
+            .card table tbody tr {
+                transition: background-color 0.15s ease;
+            }
+
+            .card table tbody tr:hover {
+                background: #f8fafc;
+            }
+
+
+            /* Lecturer */
+            .lecturer-cell {
+                min-width: 190px;
+            }
+
+            .lecturer-info {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .lecturer-name {
+                font-weight: 600;
+                color: #1f2937;
+                white-space: nowrap;
+            }
+
+            .lecturer-id {
+                width: fit-content;
+                padding: 3px 8px;
+                border-radius: 6px;
+                background: #eef2f7;
+                color: #64748b;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+
+            /* Actions */
+            .table-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                white-space: nowrap;
+            }
+
+            .table-actions form {
+                margin: 0;
+            }
+
+            .table-actions .btn {
+                margin: 0;
+            }
+
+
+            /* Status */
+            .status-active,
+            .status-cancelled {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 70px;
+                padding: 6px 12px;
+                border-radius: 20px;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .status-active {
+                background: #dcfce7;
+                color: #166534;
+            }
+
+            .status-cancelled {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+
+
+            /* Prevent important values from wrapping */
+            .card table td:nth-child(2),
+            .card table td:nth-child(4),
+            .card table td:nth-child(5),
+            .card table td:nth-child(6),
+            .card table td:nth-child(7) {
+                white-space: nowrap;
+            }
+
         </style>
 
     </head>
@@ -396,7 +506,7 @@
                 <a href="#">
                     Dashboard
                 </a>
-                
+
                 <a href="{{ route('courses.index') }}">
                     Courses Management
                 </a>
@@ -405,8 +515,8 @@
                     Class Management
                 </a>
 
-                <a href="#">
-                    Class Schedule
+                <a href="{{ route('class-schedules.index') }}">
+                    Class Schedule Management
                 </a>
 
                 <a href="#">

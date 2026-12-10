@@ -9,13 +9,14 @@ use Illuminate\Http\Request;
 use App\Commands\CreateClassCommand;
 use App\Commands\UpdateClassCommand;
 use App\Commands\DeleteClassCommand;
+use App\Models\User;
 
 class ClassController extends Controller {
 
     // READ - Display all classes
     public function index(Request $request) {
         // Load course information together with class
-        $query = ClassModel::with('course');
+        $query = ClassModel::with(['course', 'lecturer']);
 
         // Search by Course Code
         if ($request->filled('search')) {
@@ -40,7 +41,12 @@ class ClassController extends Controller {
     public function create() {
         $courses = CourseModel::orderBy('course_code')->get();
 
-        return view('classes.create', compact('courses'));
+        $lecturers = User::where('role', 'lecturer')
+                ->where('account_status', 'active')
+                ->orderBy('name')
+                ->get();
+
+        return view('classes.create', compact('courses', 'lecturers'));
     }
 
     // CREATE
@@ -49,7 +55,7 @@ class ClassController extends Controller {
             'course_id' => 'required|exists:courses,course_id',
             'section' => 'required|in:Lecture,Practical,Tutorial',
             'capacity' => 'required|integer|min:1',
-            'lecturer_id' => 'required|integer',
+            'lecturer_id' => 'required|exists:users,id',
             'status' => 'required'
         ]);
 
@@ -106,7 +112,16 @@ class ClassController extends Controller {
 
         $courses = CourseModel::orderBy('course_code')->get();
 
-        return view('classes.edit', compact('class', 'courses'));
+        $lecturers = User::where('role', 'lecturer')
+                ->where('account_status', 'active')
+                ->orderBy('name')
+                ->get();
+
+        return view('classes.edit', compact(
+                        'class',
+                        'courses',
+                        'lecturers'
+                ));
     }
 
     // UPDATE
@@ -119,7 +134,7 @@ class ClassController extends Controller {
             'course_id' => 'required|exists:courses,course_id',
             'section' => 'required|in:Lecture,Practical,Tutorial',
             'capacity' => 'required|integer|min:1',
-            'lecturer_id' => 'required|integer',
+            'lecturer_id' => 'required|exists:users,id',
             'status' => 'required'
         ]);
 

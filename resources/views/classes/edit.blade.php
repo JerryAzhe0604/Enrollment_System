@@ -154,22 +154,27 @@
 
         <!-- Lecturer ID -->
         <div class="form-group">
+            <label for="lecturer_id">Lecturer</label>
 
-            <label for="lecturer_id">
-                Lecturer ID
-            </label>
+            <select name="lecturer_id"
+                    id="lecturer_id"
+                    class="form-control"
+                    required>
 
-            <input type="number"
-                   id="lecturer_id"
-                   name="lecturer_id"
-                   class="form-control"
-                   value="{{ old('lecturer_id', $class->lecturer_id) }}"
-                   required>
+                <option value="">-- Select Lecturer --</option>
 
-            <small class="form-help">
-                Lecturer selection will be changed to a dropdown later.
-            </small>
+                @foreach ($lecturers as $lecturer)
+                <option value="{{ $lecturer->id }}"
+                        {{ old('lecturer_id', $class->lecturer_id) == $lecturer->id ? 'selected' : '' }}>
+                    {{ $lecturer->name }} ({{ $lecturer->university_id }})
+                </option>
+                @endforeach
 
+            </select>
+
+            @error('lecturer_id')
+            <div class="error-message">{{ $message }}</div>
+            @enderror
         </div>
 
 

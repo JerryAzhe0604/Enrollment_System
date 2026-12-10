@@ -9,27 +9,24 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('class_schedules', function (Blueprint $table) {
-
             $table->increments('schedule_id');
 
             $table->unsignedInteger('class_id');
 
             $table->string('day', 15);
 
-            $table->dateTime('startdate_time');
-
-            $table->dateTime('enddate_time');
+            $table->time('start_time');
 
             $table->string('classroom', 30);
 
-            $table->string('status', 20);
+            $table->string('status', 20)
+                  ->default('Active');
 
             $table->foreign('class_id')
                   ->references('class_id')
                   ->on('classes')
                   ->restrictOnDelete()
-                  ->restrictOnUpdate();
-
+                  ->cascadeOnUpdate();
         });
     }
 
