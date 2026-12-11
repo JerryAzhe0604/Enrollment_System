@@ -8,7 +8,11 @@
 <h1 class="page-title">Class Management</h1>
 
 <p class="page-description">
+    @if(auth()->user()->isAdmin())
     Manage university classes, sections, capacity and lecturers.
+    @else
+    View university classes, sections, capacity and lecturers.
+    @endif
 </p>
 
 
@@ -28,17 +32,26 @@
     <!-- Top Actions -->
     <div class="class-toolbar">
 
-        <!-- Create Class Button -->
+
+        <!-- ========================================= -->
+        <!-- ADMIN ONLY: Create Class -->
+        <!-- ========================================= -->
+
+        @if(auth()->user()->isAdmin())
+
         <a href="{{ route('classes.create') }}"
            class="btn btn-primary">
             + Create New Class
         </a>
+
+        @endif
 
 
         <!-- Search and Filter -->
         <form action="{{ route('classes.index') }}"
               method="GET"
               class="filter-form">
+
 
             <!-- Search by Course Code -->
             <input type="text"
@@ -98,16 +111,36 @@
         <thead>
 
             <tr>
+
                 <th>No.</th>
+
                 <th>Course Code</th>
+
                 <th>Course Name</th>
+
                 <th>Section</th>
+
                 <th>Group</th>
+
                 <th>Duration</th>
+
                 <th>Capacity</th>
+
                 <th>Lecturer</th>
+
                 <th>Status</th>
+
+
+                <!-- ================================= -->
+                <!-- ADMIN ONLY: Actions Column -->
+                <!-- ================================= -->
+
+                @if(auth()->user()->isAdmin())
+
                 <th>Actions</th>
+
+                @endif
+
             </tr>
 
         </thead>
@@ -118,6 +151,7 @@
             @forelse ($classes as $class)
 
             <tr>
+
 
                 <!-- Number -->
                 <td>
@@ -142,6 +176,7 @@
                     {{ $class->section }}
                 </td>
 
+
                 <!-- Class Group -->
                 <td>
                     {{ $class->class_group }}
@@ -150,8 +185,11 @@
 
                 <!-- Duration -->
                 <td>
+
                     {{ $class->duration }}
+
                     {{ $class->duration == 1 ? 'Hour' : 'Hours' }}
+
                 </td>
 
 
@@ -163,8 +201,11 @@
 
                 <!-- Lecturer -->
                 <td class="lecturer-cell">
+
                     @if ($class->lecturer)
+
                     <div class="lecturer-info">
+
                         <span class="lecturer-name">
                             {{ $class->lecturer->name }}
                         </span>
@@ -172,10 +213,17 @@
                         <span class="lecturer-id">
                             {{ $class->lecturer->university_id }}
                         </span>
+
                     </div>
+
                     @else
-                    <span class="text-muted">Not assigned</span>
+
+                    <span class="text-muted">
+                        Not assigned
+                    </span>
+
                     @endif
+
                 </td>
 
 
@@ -199,31 +247,51 @@
                 </td>
 
 
-                <!-- Actions -->
+                <!-- ================================= -->
+                <!-- ADMIN ONLY: Edit / Delete -->
+                <!-- ================================= -->
+
+                @if(auth()->user()->isAdmin())
+
                 <td>
+
                     <div class="table-actions">
 
+
+                        <!-- Edit -->
                         <a href="{{ route('classes.edit', $class->class_id) }}"
                            class="btn btn-edit">
+
                             Edit
+
                         </a>
 
+
+                        <!-- Delete -->
                         <form action="{{ route('classes.delete', $class->class_id) }}"
                               method="POST">
 
                             @csrf
+
                             @method('DELETE')
+
 
                             <button type="submit"
                                     class="btn btn-delete"
                                     onclick="return confirm('Are you sure you want to delete this class?')">
+
                                 Delete
+
                             </button>
 
                         </form>
 
+
                     </div>
+
                 </td>
+
+                @endif
 
             </tr>
 
@@ -233,10 +301,12 @@
             <!-- No Classes Found -->
             <tr>
 
-                <td colspan="10"
-                    style="text-align: center;
+                <td colspan="{{ auth()->user()->isAdmin() ? 10 : 9 }}"
+                    style="
+                    text-align: center;
                     padding: 30px;
-                    color: #777;">
+                    color: #777;
+                    ">
 
                     No classes found.
 

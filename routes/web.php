@@ -10,52 +10,80 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/classes', [ClassController::class, 'index'])
-        ->name('classes.index');
+// =====================================================
+// Course Management - Access Control
+// =====================================================
 
-Route::get('/classes/create', [ClassController::class, 'create'])
-        ->name('classes.create');
+// All logged-in users can VIEW courses
+Route::middleware('auth')->group(function () {
 
-Route::post('/classes', [ClassController::class, 'store'])
-        ->name('classes.store');
-
-Route::get('/classes/{id}/edit', [ClassController::class, 'edit'])
-        ->name('classes.edit');
-
-Route::put('/classes/{id}', [ClassController::class, 'update'])
-        ->name('classes.update');
-
-Route::delete('/classes/{id}', [ClassController::class, 'delete'])
-        ->name('classes.delete');
-
-Route::put('/classes/{id}/reactivate', [ClassController::class, 'reactivate'])
-        ->name('classes.reactivate');
-
-// Course Management
-Route::get('/courses', [CourseController::class, 'index'])
+    Route::get('/courses', [CourseController::class, 'index'])
         ->name('courses.index');
 
-Route::get('/courses/create', [CourseController::class, 'create'])
+});
+
+// Only ADMIN can manage courses
+Route::middleware(['auth', 'admin'])->group(function () {
+
+    Route::get('/courses/create', [CourseController::class, 'create'])
         ->name('courses.create');
 
-Route::post('/courses', [CourseController::class, 'store'])
+    Route::post('/courses', [CourseController::class, 'store'])
         ->name('courses.store');
 
-Route::get('/courses/{id}/edit', [CourseController::class, 'edit'])
+    Route::get('/courses/{id}/edit', [CourseController::class, 'edit'])
         ->name('courses.edit');
 
-Route::put('/courses/{id}', [CourseController::class, 'update'])
+    Route::put('/courses/{id}', [CourseController::class, 'update'])
         ->name('courses.update');
 
-Route::delete('/courses/{id}', [CourseController::class, 'delete'])
+    Route::delete('/courses/{id}', [CourseController::class, 'delete'])
         ->name('courses.delete');
+
+});
+
+
+// =====================================================
+// Class Management - Access Control
+// =====================================================
+
+// All logged-in users can VIEW classes
+Route::middleware('auth')->group(function () {
+
+    Route::get('/classes', [ClassController::class, 'index'])
+        ->name('classes.index');
+
+});
+
+// Only ADMIN can manage classes
+Route::middleware(['auth', 'admin'])->group(function () {
+
+    Route::get('/classes/create', [ClassController::class, 'create'])
+        ->name('classes.create');
+
+    Route::post('/classes', [ClassController::class, 'store'])
+        ->name('classes.store');
+
+    Route::get('/classes/{id}/edit', [ClassController::class, 'edit'])
+        ->name('classes.edit');
+
+    Route::put('/classes/{id}', [ClassController::class, 'update'])
+        ->name('classes.update');
+
+    Route::delete('/classes/{id}', [ClassController::class, 'delete'])
+        ->name('classes.delete');
+
+    Route::put('/classes/{id}/reactivate', [ClassController::class, 'reactivate'])
+        ->name('classes.reactivate');
+
+});
+
 // =====================================================
 // Class Schedule Management - Access Control
 // =====================================================
 // All logged-in users can VIEW class schedules
 Route::middleware('auth')->group(function () {
 
-    //normal schedule list
     Route::get('/class-schedules', [ClassScheduleController::class, 'index'])
             ->name('class-schedules.index');
 });
@@ -63,21 +91,18 @@ Route::middleware('auth')->group(function () {
 // Only ADMIN can manage class schedules
 Route::middleware(['auth', 'admin'])->group(function () {
 
-    // Create
     Route::get('/class-schedules/create', [ClassScheduleController::class, 'create'])
             ->name('class-schedules.create');
 
     Route::post('/class-schedules', [ClassScheduleController::class, 'store'])
             ->name('class-schedules.store');
 
-    // Edit
     Route::get('/class-schedules/{id}/edit', [ClassScheduleController::class, 'edit'])
             ->name('class-schedules.edit');
 
     Route::put('/class-schedules/{id}', [ClassScheduleController::class, 'update'])
             ->name('class-schedules.update');
 
-    // Delete
     Route::delete('/class-schedules/{id}', [ClassScheduleController::class, 'delete'])
             ->name('class-schedules.delete');
 });
@@ -107,4 +132,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->whereNumber('user')->name('users.edit');
     Route::put('/users/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
     Route::patch('/users/{user}/status', [UserController::class, 'changeStatus'])->whereNumber('user')->name('users.status');
+
+    // =====================================================
+    // Dashboard
+    // =====================================================
+    Route::middleware('auth')->group(function () {
+
+        Route::get('/dashboard', function () {
+            return view('dashboard');
+        })->name('dashboard');
+    });
 });

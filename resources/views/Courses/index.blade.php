@@ -7,16 +7,20 @@
 <h1 class="page-title">Course Management</h1>
 
 <p class="page-description">
+    @if(auth()->user()->isAdmin())
     Manage university courses, course types and credit hours.
+    @else
+    View university courses, course types and credit hours.
+    @endif
 </p>
 
 
 <!-- Success Message -->
 @if (session('success'))
 
-    <div class="alert-success">
-        {{ session('success') }}
-    </div>
+<div class="alert-success">
+    {{ session('success') }}
+</div>
 
 @endif
 
@@ -24,9 +28,9 @@
 <!-- Error Message -->
 @if (session('error'))
 
-    <div class="alert-error">
-        {{ session('error') }}
-    </div>
+<div class="alert-error">
+    {{ session('error') }}
+</div>
 
 @endif
 
@@ -36,11 +40,19 @@
     <!-- Top Actions -->
     <div class="class-toolbar">
 
-        <!-- Create Course -->
+
+        <!-- ========================================= -->
+        <!-- ADMIN ONLY: Create Course -->
+        <!-- ========================================= -->
+
+        @if(auth()->user()->isAdmin())
+
         <a href="{{ route('courses.create') }}"
            class="btn btn-primary">
             + Create New Course
         </a>
+
+        @endif
 
 
         <!-- Search and Filter -->
@@ -64,12 +76,12 @@
                 </option>
 
                 <option value="Main Course"
-                    {{ request('course_type') == 'Main Course' ? 'selected' : '' }}>
+                        {{ request('course_type') == 'Main Course' ? 'selected' : '' }}>
                     Main Course
                 </option>
 
                 <option value="Elective"
-                    {{ request('course_type') == 'Elective' ? 'selected' : '' }}>
+                        {{ request('course_type') == 'Elective' ? 'selected' : '' }}>
                     Elective
                 </option>
 
@@ -98,12 +110,25 @@
         <thead>
 
             <tr>
+
                 <th>No.</th>
+
                 <th>Course Code</th>
+
                 <th>Course Name</th>
+
                 <th>Course Type</th>
+
                 <th>Credit Hour</th>
+
+
+                <!-- ADMIN ONLY -->
+                @if(auth()->user()->isAdmin())
+
                 <th>Actions</th>
+
+                @endif
+
             </tr>
 
         </thead>
@@ -113,82 +138,99 @@
 
             @forelse ($courses as $course)
 
-                <tr>
-
-                    <!-- Number -->
-                    <td>
-                        {{ $loop->iteration }}
-                    </td>
+            <tr>
 
 
-                    <!-- Course Code -->
-                    <td>
-                        {{ $course->course_code }}
-                    </td>
+                <!-- Number -->
+                <td>
+                    {{ $loop->iteration }}
+                </td>
 
 
-                    <!-- Course Name -->
-                    <td>
-                        {{ $course->course_name }}
-                    </td>
+                <!-- Course Code -->
+                <td>
+                    {{ $course->course_code }}
+                </td>
 
 
-                    <!-- Course Type -->
-                    <td>
-                        {{ $course->course_type }}
-                    </td>
+                <!-- Course Name -->
+                <td>
+                    {{ $course->course_name }}
+                </td>
 
 
-                    <!-- Credit Hour -->
-                    <td>
-                        {{ $course->credit_hour }}
-                    </td>
+                <!-- Course Type -->
+                <td>
+                    {{ $course->course_type }}
+                </td>
 
 
-                    <!-- Actions -->
-                    <td>
-
-                        <!-- Edit -->
-                        <a href="{{ route('courses.edit', $course->course_id) }}"
-                           class="btn btn-edit">
-                            Edit
-                        </a>
+                <!-- Credit Hour -->
+                <td>
+                    {{ $course->credit_hour }}
+                </td>
 
 
-                        <!-- Delete -->
-                        <form action="{{ route('courses.delete', $course->course_id) }}"
-                              method="POST"
-                              style="display: inline;">
+                <!-- ================================= -->
+                <!-- ADMIN ONLY: Edit / Delete -->
+                <!-- ================================= -->
 
-                            @csrf
-                            @method('DELETE')
+                @if(auth()->user()->isAdmin())
 
-                            <button type="submit"
-                                    class="btn btn-delete"
-                                    onclick="return confirm('Are you sure you want to delete this course?')">
-                                Delete
-                            </button>
+                <td>
 
-                        </form>
+                    <!-- Edit -->
+                    <a href="{{ route('courses.edit', $course->course_id) }}"
+                       class="btn btn-edit">
 
-                    </td>
+                        Edit
 
-                </tr>
+                    </a>
+
+
+                    <!-- Delete -->
+                    <form action="{{ route('courses.delete', $course->course_id) }}"
+                          method="POST"
+                          style="display: inline;">
+
+                        @csrf
+
+                        @method('DELETE')
+
+
+                        <button type="submit"
+                                class="btn btn-delete"
+                                onclick="return confirm('Are you sure you want to delete this course?')">
+
+                            Delete
+
+                        </button>
+
+                    </form>
+
+                </td>
+
+                @endif
+
+            </tr>
+
 
             @empty
 
-                <tr>
+            <tr>
 
-                    <td colspan="6"
-                        style="text-align: center;
-                               padding: 30px;
-                               color: #777;">
+                <td colspan="{{ auth()->user()->isAdmin() ? 6 : 5 }}"
+                    style="
+                    text-align: center;
+                    padding: 30px;
+                    color: #777;
+                    ">
 
-                        No courses found.
+                    No courses found.
 
-                    </td>
+                </td>
 
-                </tr>
+            </tr>
 
             @endforelse
 
