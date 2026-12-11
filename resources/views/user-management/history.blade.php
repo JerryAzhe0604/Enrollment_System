@@ -99,16 +99,24 @@
         .history-table th:first-child {
             width:26%
         }
-        .history-table th,.history-table td {
+        .history-table th,
+        .history-table td {
             padding:13px 20px;
             overflow-wrap:anywhere;
-            white-space:pre-wrap
+            white-space:normal;
+            text-align:left;
+            vertical-align:top;
+            line-height:1.5;
         }
         .history-reason {
             padding:15px 20px;
             background:#fafbfd;
             overflow-wrap:anywhere;
-            white-space:pre-wrap
+            white-space:normal;
+            line-height:1.5;
+        }
+        .history-reason-text {
+            white-space:pre-wrap;
         }
         .history-empty {
             text-align:center;
@@ -248,45 +256,29 @@
                     <table class="history-table">
                         <thead>
                             <tr>
-                                <th scope="col">
-                                    Field
-                                </th>
-                                <th scope="col">
-                                    Previous value
-                                </th>
-                                <th scope="col">
-                                    New value
-                                </th>
+                                <th scope="col">Field</th>
+                                <th scope="col">Previous value</th>
+                                <th scope="col">New value</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($fields as $field)
                                 <tr>
-                                    <th scope="row">
-                                        {{ $fieldLabels[$field] ?? ucwords(str_replace('_', ' ', $field)) }}
-                                    </th>
-                                    <td>
-                                        {{ $displayValue($field, $oldValues[$field] ?? null) }}
-                                    </td>
-                                    <td>
-                                        {{ $displayValue($field, $newValues[$field] ?? null) }}
-                                    </td>
+                                    <th scope="row">{{ $fieldLabels[$field] ?? ucwords(str_replace('_', ' ', $field)) }}</th>
+                                    <td>{{ $displayValue($field, $oldValues[$field] ?? null) }}</td>
+                                    <td>{{ $displayValue($field, $newValues[$field] ?? null) }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3">
-                                        No field changes recorded.
-                                    </td>
+                                    <td colspan="3">No field changes recorded.</td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
                 <div class="history-reason">
-                    <strong>
-                        Reason:
-                    </strong>
-                    {{ $log->reason ?: 'No reason provided.' }}
+                    <strong>Reason:</strong>
+                    <span class="history-reason-text">{{ $log->reason ?: 'No reason provided.' }}</span>
                 </div>
             </section>
         @empty
