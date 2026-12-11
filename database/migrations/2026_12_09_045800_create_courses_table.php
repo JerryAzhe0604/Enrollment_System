@@ -4,10 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
-    public function up(): void
-    {
+return new class extends Migration {
+
+    public function up(): void {
         Schema::create('courses', function (Blueprint $table) {
 
             $table->increments('course_id');
@@ -20,11 +19,15 @@ return new class extends Migration
 
             $table->integer('credit_hour');
 
+            // Study Year: Y1, Y2, Y3
+            $table->string('year', 2);
+
+            // Semester: S1, S2, S3
+            $table->string('semester', 2);
         });
     }
 
-    public function down(): void
-    {
+    public function down(): void {
         Schema::dropIfExists('courses');
     }
 };

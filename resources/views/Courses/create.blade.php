@@ -7,24 +7,24 @@
 <h1 class="page-title">Create Course</h1>
 
 <p class="page-description">
-    Add a new course to the enrollment system.
+    Add a new course and assign it to a specific year and semester.
 </p>
 
 <div class="card">
 
     @if ($errors->any())
 
-        <div class="alert-error">
+    <div class="alert-error">
 
-            <strong>Please correct the following:</strong>
+        <strong>Please correct the following:</strong>
 
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+        <ul>
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
 
-        </div>
+    </div>
 
     @endif
 
@@ -89,12 +89,12 @@
                 </option>
 
                 <option value="Main Course"
-                    {{ old('course_type') == 'Main Course' ? 'selected' : '' }}>
+                        {{ old('course_type') == 'Main Course' ? 'selected' : '' }}>
                     Main Course
                 </option>
 
                 <option value="Elective"
-                    {{ old('course_type') == 'Elective' ? 'selected' : '' }}>
+                        {{ old('course_type') == 'Elective' ? 'selected' : '' }}>
                     Elective
                 </option>
 
@@ -118,6 +118,78 @@
                    min="1"
                    placeholder="Example: 3"
                    required>
+
+        </div>
+
+
+        <!-- Year -->
+        <div class="form-group">
+
+            <label for="year">
+                Year
+            </label>
+
+            <select id="year"
+                    name="year"
+                    class="form-control"
+                    required>
+
+                <option value="">
+                    -- Select Year --
+                </option>
+
+                <option value="Y1"
+                        {{ old('year') == 'Y1' ? 'selected' : '' }}>
+                    Year 1
+                </option>
+
+                <option value="Y2"
+                        {{ old('year') == 'Y2' ? 'selected' : '' }}>
+                    Year 2
+                </option>
+
+                <option value="Y3"
+                        {{ old('year') == 'Y3' ? 'selected' : '' }}>
+                    Year 3
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- Semester -->
+        <div class="form-group">
+
+            <label for="semester">
+                Semester
+            </label>
+
+            <select id="semester"
+                    name="semester"
+                    class="form-control"
+                    required>
+
+                <option value="">
+                    -- Select Semester --
+                </option>
+
+                <option value="S1"
+                        {{ old('semester') == 'S1' ? 'selected' : '' }}>
+                    Semester 1
+                </option>
+
+                <option value="S2"
+                        {{ old('semester') == 'S2' ? 'selected' : '' }}>
+                    Semester 2
+                </option>
+
+                <option value="S3"
+                        {{ old('semester') == 'S3' ? 'selected' : '' }}>
+                    Semester 3
+                </option>
+
+            </select>
 
         </div>
 

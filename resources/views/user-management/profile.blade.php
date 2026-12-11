@@ -18,8 +18,8 @@
 <div class="card"><h2>Change password</h2>
 <form method="POST" action="{{ route('profile.password') }}">@csrf @method('PUT')
     <div class="field"><label for="current_password">Current password</label><input id="current_password" name="current_password" type="password" autocomplete="current-password" required></div>
-    <div class="field"><label for="password">New password</label><input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required><small class="muted">At least 12 characters, with uppercase, lowercase and a number.</small></div>
-    <div class="field"><label for="password_confirmation">Confirm new password</label><input id="password_confirmation" name="password_confirmation" type="password" minlength="12" autocomplete="new-password" required></div>
+    <div class="field"><label for="password">New password</label><input id="password" name="password" type="password" minlength="15" maxlength="64" autocomplete="new-password" required><small class="muted">Use 15 to 64 characters. Spaces and passphrases are allowed.</small></div>
+    <div class="field"><label for="password_confirmation">Confirm new password</label><input id="password_confirmation" name="password_confirmation" type="password" minlength="15" maxlength="64" autocomplete="new-password" required></div>
     <button>Change password</button>
 </form></div>
 @endsection

@@ -7,13 +7,14 @@
 <h1 class="page-title">Edit Class Schedule</h1>
 
 <p class="page-description">
-    Update the class schedule, time or classroom.
+    Update the recurring 13-week class schedule.
 </p>
 
 <div class="card">
 
     @if ($errors->any())
     <div class="alert-error">
+
         <strong>Please correct the following errors:</strong>
 
         <ul>
@@ -21,8 +22,10 @@
             <li>{{ $error }}</li>
             @endforeach
         </ul>
+
     </div>
     @endif
+
 
     <form action="{{ route('class-schedules.update', $schedule->schedule_id) }}"
           method="POST">
@@ -31,7 +34,9 @@
         @method('PUT')
 
 
+        {{-- Class --}}
         <div class="form-group">
+
             <label for="class_id">Class</label>
 
             <select id="class_id"
@@ -59,39 +64,78 @@
                 @endforeach
 
             </select>
+
         </div>
 
 
+        {{-- Start Date --}}
         <div class="form-group">
-            <label for="day">Day</label>
 
-            <select id="day"
-                    name="day"
-                    class="form-control"
-                    required>
+            <label for="start_date">
+                Start Date
+            </label>
 
-                @foreach (
-                ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-                as $day
-                )
+            <input type="date"
+                   id="start_date"
+                   name="start_date"
+                   class="form-control"
+                   value="{{ old('start_date', $schedule->start_date) }}"
+                   required>
 
-                <option value="{{ $day }}"
-                        {{ old('day', $schedule->day) == $day
-                    ? 'selected'
-                    : '' }}>
-
-                    {{ $day }}
-
-                </option>
-
-                @endforeach
-
-            </select>
         </div>
 
 
+        {{-- Day --}}
         <div class="form-group">
-            <label for="start_time">Start Time</label>
+
+            <label for="display_day">
+                Day
+            </label>
+
+            <input type="text"
+                   id="display_day"
+                   class="form-control"
+                   readonly>
+
+        </div>
+
+
+        {{-- Semester Duration --}}
+        <div class="form-group">
+
+            <label>
+                Schedule Duration
+            </label>
+
+            <input type="text"
+                   class="form-control"
+                   value="13 Weeks"
+                   readonly>
+
+        </div>
+
+
+        {{-- Week 13 End Date --}}
+        <div class="form-group">
+
+            <label for="end_date">
+                End Date (Week 13)
+            </label>
+
+            <input type="text"
+                   id="end_date"
+                   class="form-control"
+                   readonly>
+
+        </div>
+
+
+        {{-- Start Time --}}
+        <div class="form-group">
+
+            <label for="start_time">
+                Start Time
+            </label>
 
             <input type="time"
                    id="start_time"
@@ -99,31 +143,46 @@
                    class="form-control"
                    value="{{ old('start_time', substr($schedule->start_time, 0, 5)) }}"
                    required>
+
         </div>
 
 
+        {{-- Class Duration --}}
         <div class="form-group">
-            <label for="duration">Duration</label>
+
+            <label for="duration">
+                Class Duration
+            </label>
 
             <input type="text"
                    id="duration"
                    class="form-control"
                    readonly>
+
         </div>
 
 
+        {{-- End Time --}}
         <div class="form-group">
-            <label for="end_time">End Time</label>
+
+            <label for="end_time">
+                End Time
+            </label>
 
             <input type="text"
                    id="end_time"
                    class="form-control"
                    readonly>
+
         </div>
 
 
+        {{-- Classroom --}}
         <div class="form-group">
-            <label for="classroom">Classroom</label>
+
+            <label for="classroom">
+                Classroom
+            </label>
 
             <input type="text"
                    id="classroom"
@@ -132,11 +191,16 @@
                    value="{{ old('classroom', $schedule->classroom) }}"
                    maxlength="30"
                    required>
+
         </div>
 
 
+        {{-- Status --}}
         <div class="form-group">
-            <label for="status">Status</label>
+
+            <label for="status">
+                Status
+            </label>
 
             <select id="status"
                     name="status"
@@ -158,9 +222,11 @@
                 </option>
 
             </select>
+
         </div>
 
 
+        {{-- Buttons --}}
         <div class="form-actions">
 
             <a href="{{ route('class-schedules.index') }}"
@@ -185,6 +251,15 @@
     const classSelect =
             document.getElementById('class_id');
 
+    const startDateInput =
+            document.getElementById('start_date');
+
+    const displayDayInput =
+            document.getElementById('display_day');
+
+    const endDateInput =
+            document.getElementById('end_date');
+
     const startTimeInput =
             document.getElementById('start_time');
 
@@ -195,13 +270,87 @@
             document.getElementById('end_time');
 
 
+    /*
+     |--------------------------------------------------------------------------
+     | Update start date information
+     |--------------------------------------------------------------------------
+     */
+
+    function updateDateDetails() {
+
+        if (!startDateInput.value) {
+
+            displayDayInput.value =
+                    'Select a start date';
+
+            endDateInput.value =
+                    'Select a start date';
+
+            return;
+        }
+
+
+        const startDate =
+                new Date(
+                        startDateInput.value + 'T00:00:00'
+                        );
+
+
+        const days = [
+            'Sunday',
+            'Monday',
+            'Tuesday',
+            'Wednesday',
+            'Thursday',
+            'Friday',
+            'Saturday'
+        ];
+
+
+        displayDayInput.value =
+                days[startDate.getDay()];
+
+
+        /*
+         * Week 1 = Start Date
+         * Week 13 = Start Date + 12 weeks
+         */
+
+        const endDate =
+                new Date(startDate);
+
+
+        endDate.setDate(
+                endDate.getDate() + 84
+                );
+
+
+        endDateInput.value =
+                endDate.toLocaleDateString(
+                        'en-GB'
+                        );
+    }
+
+
+    /*
+     |--------------------------------------------------------------------------
+     | Update duration and end time
+     |--------------------------------------------------------------------------
+     */
+
     function updateScheduleDetails() {
 
         const selectedOption =
-                classSelect.options[classSelect.selectedIndex];
+                classSelect.options[
+                        classSelect.selectedIndex
+                ];
+
 
         const section =
-                selectedOption.getAttribute('data-section');
+                selectedOption.getAttribute(
+                        'data-section'
+                        );
+
 
         let duration = 0;
 
@@ -210,8 +359,13 @@
                 section === 'Lecture' ||
                 section === 'Practical'
                 ) {
+
             duration = 2;
-        } else if (section === 'Tutorial') {
+
+        } else if (
+                section === 'Tutorial'
+                ) {
+
             duration = 1;
         }
 
@@ -220,37 +374,53 @@
 
             durationInput.value =
                     duration +
-                    (duration === 1 ? ' Hour' : ' Hours');
+                    (duration === 1
+                            ? ' Hour'
+                            : ' Hours');
 
         } else {
 
             durationInput.value =
                     'Select a class first';
-
         }
 
 
-        if (startTimeInput.value && duration > 0) {
+        if (
+                startTimeInput.value &&
+                duration > 0
+                ) {
 
             const [hours, minutes] =
                     startTimeInput.value
                     .split(':')
                     .map(Number);
 
-            const endDate = new Date();
 
-            endDate.setHours(hours + duration);
-            endDate.setMinutes(minutes);
+            const endTime =
+                    new Date();
+
+
+            endTime.setHours(
+                    hours + duration
+                    );
+
+            endTime.setMinutes(
+                    minutes
+                    );
 
 
             let endHours =
-                    endDate.getHours();
+                    endTime.getHours();
 
             const endMinutes =
-                    endDate.getMinutes();
+                    endTime.getMinutes();
+
 
             const period =
-                    endHours >= 12 ? 'PM' : 'AM';
+                    endHours >= 12
+                    ? 'PM'
+                    : 'AM';
+
 
             endHours =
                     endHours % 12 || 12;
@@ -259,7 +429,8 @@
             endTimeInput.value =
                     endHours +
                     ':' +
-                    String(endMinutes).padStart(2, '0') +
+                    String(endMinutes)
+                    .padStart(2, '0') +
                     ' ' +
                     period;
 
@@ -267,9 +438,20 @@
 
             endTimeInput.value =
                     'Select a class and start time';
-
         }
     }
+
+
+    /*
+     |--------------------------------------------------------------------------
+     | Event listeners
+     |--------------------------------------------------------------------------
+     */
+
+    startDateInput.addEventListener(
+            'change',
+            updateDateDetails
+            );
 
 
     classSelect.addEventListener(
@@ -277,13 +459,21 @@
             updateScheduleDetails
             );
 
+
     startTimeInput.addEventListener(
             'change',
             updateScheduleDetails
             );
 
 
-    // Calculate existing duration/end time when page first loads
+    /*
+     |--------------------------------------------------------------------------
+     | Calculate existing values when page loads
+     |--------------------------------------------------------------------------
+     */
+
+    updateDateDetails();
+
     updateScheduleDetails();
 
 </script>
