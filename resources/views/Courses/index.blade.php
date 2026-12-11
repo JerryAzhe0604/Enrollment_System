@@ -7,11 +7,19 @@
 <h1 class="page-title">Course Management</h1>
 
 <p class="page-description">
+
     @if(auth()->user()->isAdmin())
-    Manage university courses, course types and credit hours.
+
+    Manage university courses, course types, credit hours,
+    years and semesters.
+
     @else
-    View university courses, course types and credit hours.
+
+    View university courses, course types, credit hours,
+    years and semesters.
+
     @endif
+
 </p>
 
 
@@ -37,6 +45,7 @@
 
 <div class="card">
 
+
     <!-- Top Actions -->
     <div class="class-toolbar">
 
@@ -49,17 +58,24 @@
 
         <a href="{{ route('courses.create') }}"
            class="btn btn-primary">
+
             + Create New Course
+
         </a>
 
         @endif
 
 
+        <!-- ========================================= -->
         <!-- Search and Filter -->
+        <!-- ========================================= -->
+
         <form action="{{ route('courses.index') }}"
               method="GET"
               class="filter-form">
 
+
+            <!-- Search -->
             <input type="text"
                    name="search"
                    class="filter-input"
@@ -77,26 +93,100 @@
 
                 <option value="Main Course"
                         {{ request('course_type') == 'Main Course' ? 'selected' : '' }}>
+
                     Main Course
+
                 </option>
 
                 <option value="Elective"
                         {{ request('course_type') == 'Elective' ? 'selected' : '' }}>
+
                     Elective
+
                 </option>
 
             </select>
 
 
+            <!-- Year Filter -->
+            <select name="year"
+                    class="filter-select">
+
+                <option value="">
+                    All Years
+                </option>
+
+                <option value="Y1"
+                        {{ request('year') == 'Y1' ? 'selected' : '' }}>
+
+                    Year 1
+
+                </option>
+
+                <option value="Y2"
+                        {{ request('year') == 'Y2' ? 'selected' : '' }}>
+
+                    Year 2
+
+                </option>
+
+                <option value="Y3"
+                        {{ request('year') == 'Y3' ? 'selected' : '' }}>
+
+                    Year 3
+
+                </option>
+
+            </select>
+
+
+            <!-- Semester Filter -->
+            <select name="semester"
+                    class="filter-select">
+
+                <option value="">
+                    All Semesters
+                </option>
+
+                <option value="S1"
+                        {{ request('semester') == 'S1' ? 'selected' : '' }}>
+
+                    Semester 1
+
+                </option>
+
+                <option value="S2"
+                        {{ request('semester') == 'S2' ? 'selected' : '' }}>
+
+                    Semester 2
+
+                </option>
+
+                <option value="S3"
+                        {{ request('semester') == 'S3' ? 'selected' : '' }}>
+
+                    Semester 3
+
+                </option>
+
+            </select>
+
+
+            <!-- Search Button -->
             <button type="submit"
                     class="btn btn-primary">
+
                 Search
+
             </button>
 
 
+            <!-- Reset Button -->
             <a href="{{ route('courses.index') }}"
                class="btn btn-reset">
+
                 Reset
+
             </a>
 
         </form>
@@ -104,7 +194,10 @@
     </div>
 
 
+    <!-- ========================================= -->
     <!-- Course Table -->
+    <!-- ========================================= -->
+
     <table>
 
         <thead>
@@ -120,6 +213,10 @@
                 <th>Course Type</th>
 
                 <th>Credit Hour</th>
+
+                <th>Year</th>
+
+                <th>Semester</th>
 
 
                 <!-- ADMIN ONLY -->
@@ -171,6 +268,18 @@
                 </td>
 
 
+                <!-- Year -->
+                <td>
+                    {{ $course->year }}
+                </td>
+
+
+                <!-- Semester -->
+                <td>
+                    {{ $course->semester }}
+                </td>
+
+
                 <!-- ================================= -->
                 <!-- ADMIN ONLY: Edit / Delete -->
                 <!-- ================================= -->
@@ -219,7 +328,7 @@
 
             <tr>
 
-                <td colspan="{{ auth()->user()->isAdmin() ? 6 : 5 }}"
+                <td colspan="{{ auth()->user()->isAdmin() ? 8 : 7 }}"
                     style="
                     text-align: center;
                     padding: 30px;
