@@ -151,12 +151,20 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 // Student class enrollment
 Route::middleware('auth')->group(function () {
     Route::get('/enrollment', [EnrollmentController::class, 'index'])
-        ->name('enrollment.index');
+            ->name('enrollment.index');
 
     Route::get(
-        '/enrollment/courses/{courseId}',
-        [EnrollmentController::class, 'course']
-    )
-        ->whereNumber('courseId')
-        ->name('enrollment.course');
+                    '/enrollment/courses/{courseId}',
+                    [EnrollmentController::class, 'course']
+            )
+            ->whereNumber('courseId')
+            ->name('enrollment.course');
+
+    Route::get(
+                    '/enrollment/courses/{courseId}/timeslots/{section}',
+                    [EnrollmentController::class, 'timeslots']
+            )
+            ->whereNumber('courseId')
+            ->whereIn('section', ['Lecture', 'Practical', 'Tutorial'])
+            ->name('enrollment.timeslots');
 });

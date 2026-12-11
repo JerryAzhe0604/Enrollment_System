@@ -18,7 +18,17 @@
 
     <ul>
         @forelse ($required_sections as $section)
-        <li>{{ $section }}</li>
+        <li>
+            <a
+                class="btn"
+                href="{{ route('enrollment.timeslots', [
+                    'courseId' => $course->course_id,
+                    'section' => $section,
+                ]) }}"
+                >
+                View {{ $section }} Timeslots
+            </a>
+        </li>
         @empty
         <li>
             Class requirements are unavailable.
