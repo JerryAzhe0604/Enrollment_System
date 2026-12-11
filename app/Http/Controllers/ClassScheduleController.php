@@ -4,247 +4,149 @@ namespace App\Http\Controllers;
 
 use App\Models\ClassScheduleModel;
 use App\Models\ClassModel;
-use Illuminate\Http\Request;
 use App\Strategies\ScheduleContext;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class ClassScheduleController extends Controller {
 
-    // Display all class schedules
-    public function index(Request $request) {
+    private const TOTAL_WEEKS = 13;
+
+    /*
+      |--------------------------------------------------------------------------
+      | Display all schedules
+      |--------------------------------------------------------------------------
+     */
+
+    public function index() {
         $schedules = ClassScheduleModel::with([
                     'classInfo.course',
                     'classInfo.lecturer'
                 ])
-                ->orderBy('day')
+                ->orderBy('start_date')
                 ->orderBy('start_time')
                 ->get();
 
-        return view('class_schedules.index', compact('schedules'));
+        return view(
+                'class_schedules.index',
+                compact('schedules')
+        );
     }
 
-    // Show create schedule form
+    /*
+      |--------------------------------------------------------------------------
+      | Show create form
+      |--------------------------------------------------------------------------
+     */
+
     public function create() {
-        $classes = ClassModel::with('course')
-                ->where('status', 'Active')
-                ->orderBy('course_id')
-                ->orderBy('section')
-                ->orderBy('class_group')
-                ->get();
+        $classes = $this->getActiveClasses();
 
-        return view('class_schedules.create', compact('classes'));
+        return view(
+                'class_schedules.create',
+                compact('classes')
+        );
     }
 
-    // Store new schedule
+    /*
+      |--------------------------------------------------------------------------
+      | Store new schedule
+      |--------------------------------------------------------------------------
+     */
+
     public function store(Request $request) {
-        $validated = $request->validate([
-            'class_id' => 'required|exists:classes,class_id',
-            'day' => 'required|in:Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
-            'start_time' => 'required|date_format:H:i',
-            'classroom' => 'required|string|max:30',
-            'status' => 'required|in:Active,Inactive',
-        ]);
+        // Validate input
+        $validated = $this->validateSchedule($request);
 
-        /*
-          |--------------------------------------------------------------------------
-          | 1. Check duplicate active class schedule
-          |--------------------------------------------------------------------------
-          | One class group can only have ONE active weekly schedule.
-         */
-
-        if ($validated['status'] === 'Active') {
-
-            $existingClassSchedule = ClassScheduleModel::where(
-                            'class_id',
-                            $validated['class_id']
-                    )
-                    ->where('status', 'Active')
-                    ->first();
-
-            if ($existingClassSchedule) {
-                return back()
-                                ->withInput()
-                                ->withErrors([
-                                    'class_id' =>
-                                    'This class group already has an active schedule.'
-                ]);
-            }
-        }
-
-
-        /*
-          |--------------------------------------------------------------------------
-          | 2. Get selected class
-          |--------------------------------------------------------------------------
-         */
-
-        $class = ClassModel::findOrFail($validated['class_id']);
-
-        /*
-          |--------------------------------------------------------------------------
-          | 3. Strategy Pattern - Determine class duration
-          |--------------------------------------------------------------------------
-         */
-
-        $scheduleContext = new ScheduleContext();
-
-        $scheduleContext->setStrategyBySection($class->section);
-
-        $duration = $scheduleContext->getDuration();
-
-        /*
-          |--------------------------------------------------------------------------
-          | 4. Calculate new schedule start and end time
-          |--------------------------------------------------------------------------
-         */
-
-        $newStart = \Carbon\Carbon::createFromFormat(
-                'H:i',
-                $validated['start_time']
+        // Get start date and automatically determine day
+        $startDate = Carbon::parse(
+                $validated['start_date']
         );
 
-        $newEnd = $newStart
-                ->copy()
-                ->addHours($duration);
+        $validated['day'] = $startDate->format('l');
 
-        /*
-          |--------------------------------------------------------------------------
-          | 5. Check classroom conflict
-          |--------------------------------------------------------------------------
-         */
-
-        $existingSchedules = ClassScheduleModel::with('classInfo')
-                ->where('day', $validated['day'])
-                ->where('classroom', $validated['classroom'])
-                ->where('status', 'Active')
-                ->get();
-
-        foreach ($existingSchedules as $existingSchedule) {
-
-            $existingClass = $existingSchedule->classInfo;
-
-            // Use Strategy Pattern
-            $scheduleContext->setStrategyBySection(
-                    $existingClass->section
-            );
-
-            $existingDuration = $scheduleContext->getDuration();
-
-            $existingStart = \Carbon\Carbon::createFromFormat(
-                    'H:i:s',
-                    $existingSchedule->start_time
-            );
-
-            $existingEnd = $existingStart
-                    ->copy()
-                    ->addHours($existingDuration);
-
-            // Check time overlap
-            if (
-                    $newStart->lt($existingEnd) &&
-                    $newEnd->gt($existingStart)
-            ) {
-
-                return back()
-                                ->withInput()
-                                ->withErrors([
-                                    'classroom' =>
-                                    'This classroom is already occupied on ' .
-                                    $validated['day'] .
-                                    ' from ' .
-                                    $existingStart->format('g:i A') .
-                                    ' to ' .
-                                    $existingEnd->format('g:i A') .
-                                    '.'
-                ]);
-            }
+        // Sunday is not allowed
+        if ($validated['day'] === 'Sunday') {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'start_date' =>
+                                'Sunday is not available for class scheduling.'
+            ]);
         }
 
 
-        /*
-          |--------------------------------------------------------------------------
-          | 6. Check lecturer conflict
-          |--------------------------------------------------------------------------
-         */
+        // Get selected class
+        $class = ClassModel::findOrFail(
+                $validated['class_id']
+        );
 
-        $lecturerSchedules = ClassScheduleModel::with('classInfo')
-                ->where('day', $validated['day'])
-                ->where('status', 'Active')
-                ->whereHas('classInfo', function ($query) use ($class) {
-                    $query->where(
-                            'lecturer_id',
-                            $class->lecturer_id
-                    );
-                })
-                ->get();
+        // Check duplicate active schedule
+        $duplicateError = $this->checkDuplicateSchedule(
+                $validated['class_id'],
+                $validated['status']
+        );
 
-        foreach ($lecturerSchedules as $lecturerSchedule) {
-
-            $lecturerClass = $lecturerSchedule->classInfo;
-
-            // Use Strategy Pattern
-            $scheduleContext->setStrategyBySection(
-                    $lecturerClass->section
-            );
-
-            $lecturerDuration = $scheduleContext->getDuration();
-
-            $lecturerStart = \Carbon\Carbon::createFromFormat(
-                    'H:i:s',
-                    $lecturerSchedule->start_time
-            );
-
-            $lecturerEnd = $lecturerStart
-                    ->copy()
-                    ->addHours($lecturerDuration);
-
-            // Check lecturer time overlap
-            if (
-                    $newStart->lt($lecturerEnd) &&
-                    $newEnd->gt($lecturerStart)
-            ) {
-
-                return back()
-                                ->withInput()
-                                ->withErrors([
-                                    'class_id' =>
-                                    'This lecturer already has another class on ' .
-                                    $validated['day'] .
-                                    ' from ' .
-                                    $lecturerStart->format('g:i A') .
-                                    ' to ' .
-                                    $lecturerEnd->format('g:i A') .
-                                    '.'
-                ]);
-            }
+        if ($duplicateError) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'class_id' => $duplicateError
+            ]);
         }
 
 
-        /*
-          |--------------------------------------------------------------------------
-          | 7. Create schedule
-          |--------------------------------------------------------------------------
-         */
+        // Check classroom conflict
+        $classroomError = $this->checkClassroomConflict(
+                $validated,
+                $class
+        );
 
+        if ($classroomError) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'classroom' => $classroomError
+            ]);
+        }
+
+
+        // Check lecturer conflict
+        $lecturerError = $this->checkLecturerConflict(
+                $validated,
+                $class
+        );
+
+        if ($lecturerError) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'class_id' => $lecturerError
+            ]);
+        }
+
+
+        // Create schedule
         ClassScheduleModel::create($validated);
 
         return redirect()
                         ->route('class-schedules.index')
                         ->with(
                                 'success',
-                                'Class schedule created successfully.'
+                                'Class schedule created successfully for 13 weeks.'
                         );
     }
 
-    // Show edit schedule form
+    /*
+      |--------------------------------------------------------------------------
+      | Show edit form
+      |--------------------------------------------------------------------------
+     */
+
     public function edit($id) {
         $schedule = ClassScheduleModel::findOrFail($id);
 
-        $classes = ClassModel::with('course')
-                ->where('status', 'Active')
-                ->orderBy('course_id')
-                ->orderBy('section')
-                ->orderBy('class_group')
-                ->get();
+        $classes = $this->getActiveClasses();
 
         return view(
                 'class_schedules.edit',
@@ -252,213 +154,107 @@ class ClassScheduleController extends Controller {
         );
     }
 
-    // Update schedule
+    /*
+      |--------------------------------------------------------------------------
+      | Update schedule
+      |--------------------------------------------------------------------------
+     */
+
     public function update(Request $request, $id) {
         $schedule = ClassScheduleModel::findOrFail($id);
 
-        $validated = $request->validate([
-            'class_id' => 'required|exists:classes,class_id',
-            'day' => 'required|in:Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
-            'start_time' => 'required|date_format:H:i',
-            'classroom' => 'required|string|max:30',
-            'status' => 'required|in:Active,Inactive',
-        ]);
+        // Validate input
+        $validated = $this->validateSchedule($request);
 
-        /*
-          |--------------------------------------------------------------------------
-          | 1. Check duplicate active class schedule
-          |--------------------------------------------------------------------------
-          | Ignore the schedule currently being edited.
-         */
-
-        if ($validated['status'] === 'Active') {
-
-            $existingClassSchedule = ClassScheduleModel::where(
-                            'class_id',
-                            $validated['class_id']
-                    )
-                    ->where('status', 'Active')
-                    ->where('schedule_id', '!=', $id)
-                    ->first();
-
-            if ($existingClassSchedule) {
-                return back()
-                                ->withInput()
-                                ->withErrors([
-                                    'class_id' =>
-                                    'This class group already has another active schedule.'
-                ]);
-            }
-        }
-
-
-        /*
-          |--------------------------------------------------------------------------
-          | 2. Get selected class
-          |--------------------------------------------------------------------------
-         */
-
-        $class = ClassModel::findOrFail($validated['class_id']);
-
-        /*
-          |--------------------------------------------------------------------------
-          | 3. Strategy Pattern - Determine duration
-          |--------------------------------------------------------------------------
-         */
-
-        $scheduleContext = new ScheduleContext();
-
-        $scheduleContext->setStrategyBySection($class->section);
-
-        $duration = $scheduleContext->getDuration();
-
-        /*
-          |--------------------------------------------------------------------------
-          | 4. Calculate new start and end time
-          |--------------------------------------------------------------------------
-         */
-
-        $newStart = \Carbon\Carbon::createFromFormat(
-                'H:i',
-                $validated['start_time']
+        // Get start date and automatically determine day
+        $startDate = Carbon::parse(
+                $validated['start_date']
         );
 
-        $newEnd = $newStart
-                ->copy()
-                ->addHours($duration);
+        $validated['day'] = $startDate->format('l');
 
-        /*
-          |--------------------------------------------------------------------------
-          | 5. Check classroom conflict
-          |--------------------------------------------------------------------------
-         */
-
-        $existingSchedules = ClassScheduleModel::with('classInfo')
-                ->where('schedule_id', '!=', $id)
-                ->where('day', $validated['day'])
-                ->where('classroom', $validated['classroom'])
-                ->where('status', 'Active')
-                ->get();
-
-        foreach ($existingSchedules as $existingSchedule) {
-
-            $existingClass = $existingSchedule->classInfo;
-
-            // Use Strategy Pattern
-            $scheduleContext->setStrategyBySection(
-                    $existingClass->section
-            );
-
-            $existingDuration = $scheduleContext->getDuration();
-
-            $existingStart = \Carbon\Carbon::createFromFormat(
-                    'H:i:s',
-                    $existingSchedule->start_time
-            );
-
-            $existingEnd = $existingStart
-                    ->copy()
-                    ->addHours($existingDuration);
-
-            // Check time overlap
-            if (
-                    $newStart->lt($existingEnd) &&
-                    $newEnd->gt($existingStart)
-            ) {
-
-                return back()
-                                ->withInput()
-                                ->withErrors([
-                                    'classroom' =>
-                                    'This classroom is already occupied on ' .
-                                    $validated['day'] .
-                                    ' from ' .
-                                    $existingStart->format('g:i A') .
-                                    ' to ' .
-                                    $existingEnd->format('g:i A') .
-                                    '.'
-                ]);
-            }
+        // Sunday is not allowed
+        if ($validated['day'] === 'Sunday') {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'start_date' =>
+                                'Sunday is not available for class scheduling.'
+            ]);
         }
 
 
-        /*
-          |--------------------------------------------------------------------------
-          | 6. Check lecturer conflict
-          |--------------------------------------------------------------------------
-         */
+        // Get selected class
+        $class = ClassModel::findOrFail(
+                $validated['class_id']
+        );
 
-        $lecturerSchedules = ClassScheduleModel::with('classInfo')
-                ->where('schedule_id', '!=', $id)
-                ->where('day', $validated['day'])
-                ->where('status', 'Active')
-                ->whereHas('classInfo', function ($query) use ($class) {
-                    $query->where(
-                            'lecturer_id',
-                            $class->lecturer_id
-                    );
-                })
-                ->get();
+        // Check duplicate active schedule
+        // Ignore the schedule currently being edited
+        $duplicateError = $this->checkDuplicateSchedule(
+                $validated['class_id'],
+                $validated['status'],
+                $id
+        );
 
-        foreach ($lecturerSchedules as $lecturerSchedule) {
-
-            $lecturerClass = $lecturerSchedule->classInfo;
-
-            // Use Strategy Pattern
-            $scheduleContext->setStrategyBySection(
-                    $lecturerClass->section
-            );
-
-            $lecturerDuration = $scheduleContext->getDuration();
-
-            $lecturerStart = \Carbon\Carbon::createFromFormat(
-                    'H:i:s',
-                    $lecturerSchedule->start_time
-            );
-
-            $lecturerEnd = $lecturerStart
-                    ->copy()
-                    ->addHours($lecturerDuration);
-
-            // Check lecturer time overlap
-            if (
-                    $newStart->lt($lecturerEnd) &&
-                    $newEnd->gt($lecturerStart)
-            ) {
-
-                return back()
-                                ->withInput()
-                                ->withErrors([
-                                    'class_id' =>
-                                    'This lecturer already has another class on ' .
-                                    $validated['day'] .
-                                    ' from ' .
-                                    $lecturerStart->format('g:i A') .
-                                    ' to ' .
-                                    $lecturerEnd->format('g:i A') .
-                                    '.'
-                ]);
-            }
+        if ($duplicateError) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'class_id' => $duplicateError
+            ]);
         }
 
 
-        /*
-          |--------------------------------------------------------------------------
-          | 7. Update schedule
-          |--------------------------------------------------------------------------
-         */
+        // Check classroom conflict
+        $classroomError = $this->checkClassroomConflict(
+                $validated,
+                $class,
+                $id
+        );
 
+        if ($classroomError) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'classroom' => $classroomError
+            ]);
+        }
+
+
+        // Check lecturer conflict
+        $lecturerError = $this->checkLecturerConflict(
+                $validated,
+                $class,
+                $id
+        );
+
+        if ($lecturerError) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'class_id' => $lecturerError
+            ]);
+        }
+
+
+        // Update schedule
         $schedule->update($validated);
 
         return redirect()
                         ->route('class-schedules.index')
                         ->with(
                                 'success',
-                                'Class schedule updated successfully.'
+                                'Class schedule updated successfully for 13 weeks.'
                         );
     }
 
-    // Delete schedule
+    /*
+      |--------------------------------------------------------------------------
+      | Delete schedule
+      |--------------------------------------------------------------------------
+     */
+
     public function delete($id) {
         $schedule = ClassScheduleModel::findOrFail($id);
 
@@ -470,5 +266,379 @@ class ClassScheduleController extends Controller {
                                 'success',
                                 'Class schedule deleted successfully.'
                         );
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Validate schedule input
+      |--------------------------------------------------------------------------
+     */
+
+    private function validateSchedule(Request $request) {
+        return $request->validate([
+                    'class_id' =>
+                    'required|exists:classes,class_id',
+                    'start_date' =>
+                    'required|date',
+                    'start_time' =>
+                    'required|date_format:H:i',
+                    'classroom' =>
+                    'required|string|max:30',
+                    'status' =>
+                    'required|in:Active,Inactive',
+        ]);
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Get active classes
+      |--------------------------------------------------------------------------
+     */
+
+    private function getActiveClasses() {
+        return ClassModel::with('course')
+                        ->where('status', 'Active')
+                        ->orderBy('course_id')
+                        ->orderBy('section')
+                        ->orderBy('class_group')
+                        ->get();
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Check duplicate active schedule
+      |--------------------------------------------------------------------------
+     */
+
+    private function checkDuplicateSchedule(
+            $classId,
+            $status,
+            $ignoreScheduleId = null
+    ) {
+        // Inactive schedules do not need this check
+        if ($status !== 'Active') {
+            return null;
+        }
+
+
+        $query = ClassScheduleModel::where(
+                        'class_id',
+                        $classId
+                )
+                ->where('status', 'Active');
+
+        // Used when editing
+        if ($ignoreScheduleId !== null) {
+            $query->where(
+                    'schedule_id',
+                    '!=',
+                    $ignoreScheduleId
+            );
+        }
+
+
+        if ($query->exists()) {
+            return 'This class group already has an active schedule.';
+        }
+
+
+        return null;
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Check classroom conflict
+      |--------------------------------------------------------------------------
+     */
+
+    private function checkClassroomConflict(
+            array $validated,
+            ClassModel $class,
+            $ignoreScheduleId = null
+    ) {
+        // Inactive schedules do not cause conflicts
+        if ($validated['status'] !== 'Active') {
+            return null;
+        }
+
+
+        $query = ClassScheduleModel::with('classInfo')
+                ->where('day', $validated['day'])
+                ->where(
+                        'classroom',
+                        $validated['classroom']
+                )
+                ->where('status', 'Active');
+
+        // Used when editing
+        if ($ignoreScheduleId !== null) {
+            $query->where(
+                    'schedule_id',
+                    '!=',
+                    $ignoreScheduleId
+            );
+        }
+
+
+        $existingSchedules = $query->get();
+
+        // Get new schedule duration using Strategy Pattern
+        $newDuration = $this->getClassDuration(
+                $class->section
+        );
+
+        $newStart = Carbon::createFromFormat(
+                'H:i',
+                $validated['start_time']
+        );
+
+        $newEnd = $newStart
+                ->copy()
+                ->addHours($newDuration);
+
+        $newStartDate = Carbon::parse(
+                $validated['start_date']
+        );
+
+        $newEndDate = $this->getScheduleEndDate(
+                $newStartDate
+        );
+
+        foreach ($existingSchedules as $existingSchedule) {
+
+            $existingStartDate = Carbon::parse(
+                    $existingSchedule->start_date
+            );
+
+            $existingEndDate = $this->getScheduleEndDate(
+                    $existingStartDate
+            );
+
+            // If the 13-week periods do not overlap,
+            // there is no conflict
+            if (!$this->hasDateOverlap(
+                            $newStartDate,
+                            $newEndDate,
+                            $existingStartDate,
+                            $existingEndDate
+                    )) {
+                continue;
+            }
+
+
+            $existingDuration = $this->getClassDuration(
+                    $existingSchedule->classInfo->section
+            );
+
+            $existingStart = Carbon::createFromFormat(
+                    'H:i:s',
+                    $existingSchedule->start_time
+            );
+
+            $existingEnd = $existingStart
+                    ->copy()
+                    ->addHours($existingDuration);
+
+            if ($this->hasTimeOverlap(
+                            $newStart,
+                            $newEnd,
+                            $existingStart,
+                            $existingEnd
+                    )) {
+                return
+                        'This classroom has a conflicting class during the 13-week schedule period from ' .
+                        $existingStart->format('g:i A') .
+                        ' to ' .
+                        $existingEnd->format('g:i A') .
+                        '.';
+            }
+        }
+
+
+        return null;
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Check lecturer conflict
+      |--------------------------------------------------------------------------
+     */
+
+    private function checkLecturerConflict(
+            array $validated,
+            ClassModel $class,
+            $ignoreScheduleId = null
+    ) {
+        // Inactive schedules do not cause conflicts
+        if ($validated['status'] !== 'Active') {
+            return null;
+        }
+
+
+        $query = ClassScheduleModel::with('classInfo')
+                ->where('day', $validated['day'])
+                ->where('status', 'Active')
+                ->whereHas(
+                        'classInfo',
+                        function ($query) use ($class) {
+                            $query->where(
+                                    'lecturer_id',
+                                    $class->lecturer_id
+                            );
+                        }
+                );
+
+        // Used when editing
+        if ($ignoreScheduleId !== null) {
+            $query->where(
+                    'schedule_id',
+                    '!=',
+                    $ignoreScheduleId
+            );
+        }
+
+
+        $lecturerSchedules = $query->get();
+
+        // Get new schedule duration using Strategy Pattern
+        $newDuration = $this->getClassDuration(
+                $class->section
+        );
+
+        $newStart = Carbon::createFromFormat(
+                'H:i',
+                $validated['start_time']
+        );
+
+        $newEnd = $newStart
+                ->copy()
+                ->addHours($newDuration);
+
+        $newStartDate = Carbon::parse(
+                $validated['start_date']
+        );
+
+        $newEndDate = $this->getScheduleEndDate(
+                $newStartDate
+        );
+
+        foreach ($lecturerSchedules as $lecturerSchedule) {
+
+            $existingStartDate = Carbon::parse(
+                    $lecturerSchedule->start_date
+            );
+
+            $existingEndDate = $this->getScheduleEndDate(
+                    $existingStartDate
+            );
+
+            if (!$this->hasDateOverlap(
+                            $newStartDate,
+                            $newEndDate,
+                            $existingStartDate,
+                            $existingEndDate
+                    )) {
+                continue;
+            }
+
+
+            $existingDuration = $this->getClassDuration(
+                    $lecturerSchedule->classInfo->section
+            );
+
+            $existingStart = Carbon::createFromFormat(
+                    'H:i:s',
+                    $lecturerSchedule->start_time
+            );
+
+            $existingEnd = $existingStart
+                    ->copy()
+                    ->addHours($existingDuration);
+
+            if ($this->hasTimeOverlap(
+                            $newStart,
+                            $newEnd,
+                            $existingStart,
+                            $existingEnd
+                    )) {
+                return
+                        'This lecturer has another class at the same time during the 13-week schedule period.';
+            }
+        }
+
+
+        return null;
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Get class duration using Strategy Pattern
+      |--------------------------------------------------------------------------
+     */
+
+    private function getClassDuration($section) {
+        $scheduleContext = new ScheduleContext();
+
+        $scheduleContext->setStrategyBySection(
+                $section
+        );
+
+        return $scheduleContext->getDuration();
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Calculate Week 13 end date
+      |--------------------------------------------------------------------------
+     */
+
+    private function getScheduleEndDate(
+            Carbon $startDate
+    ) {
+        return $startDate
+                        ->copy()
+                        ->addWeeks(
+                                self::TOTAL_WEEKS - 1
+                        );
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Check whether two schedule date ranges overlap
+      |--------------------------------------------------------------------------
+     */
+
+    private function hasDateOverlap(
+            Carbon $newStartDate,
+            Carbon $newEndDate,
+            Carbon $existingStartDate,
+            Carbon $existingEndDate
+    ) {
+        return $newStartDate->lte(
+                        $existingEndDate
+                ) &&
+                $newEndDate->gte(
+                        $existingStartDate
+                );
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Check whether two class times overlap
+      |--------------------------------------------------------------------------
+     */
+
+    private function hasTimeOverlap(
+            Carbon $newStart,
+            Carbon $newEnd,
+            Carbon $existingStart,
+            Carbon $existingEnd
+    ) {
+        return $newStart->lt(
+                        $existingEnd
+                ) &&
+                $newEnd->gt(
+                        $existingStart
+                );
     }
 }

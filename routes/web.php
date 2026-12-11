@@ -13,83 +13,83 @@ Route::get('/', function () {
 // =====================================================
 // Course Management - Access Control
 // =====================================================
-
 // All logged-in users can VIEW courses
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 
     Route::get('/courses', [CourseController::class, 'index'])
-        ->name('courses.index');
-
+            ->name('courses.index');
 });
 
 // Only ADMIN can manage courses
-Route::middleware(['auth', 'admin'])->group(function () {
+Route::middleware(['auth', 'prevent-back-history', 'admin'])->group(function () {
 
     Route::get('/courses/create', [CourseController::class, 'create'])
-        ->name('courses.create');
+            ->name('courses.create');
 
     Route::post('/courses', [CourseController::class, 'store'])
-        ->name('courses.store');
+            ->name('courses.store');
 
     Route::get('/courses/{id}/edit', [CourseController::class, 'edit'])
-        ->name('courses.edit');
+            ->whereNumber('id')
+            ->name('courses.edit');
 
     Route::put('/courses/{id}', [CourseController::class, 'update'])
-        ->name('courses.update');
+            ->whereNumber('id')
+            ->name('courses.update');
 
     Route::delete('/courses/{id}', [CourseController::class, 'delete'])
-        ->name('courses.delete');
-
+            ->whereNumber('id')
+            ->name('courses.delete');
 });
-
 
 // =====================================================
 // Class Management - Access Control
 // =====================================================
-
 // All logged-in users can VIEW classes
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 
     Route::get('/classes', [ClassController::class, 'index'])
-        ->name('classes.index');
-
+            ->name('classes.index');
 });
 
 // Only ADMIN can manage classes
-Route::middleware(['auth', 'admin'])->group(function () {
+Route::middleware(['auth', 'prevent-back-history', 'admin'])->group(function () {
 
     Route::get('/classes/create', [ClassController::class, 'create'])
-        ->name('classes.create');
+            ->name('classes.create');
 
     Route::post('/classes', [ClassController::class, 'store'])
-        ->name('classes.store');
+            ->name('classes.store');
 
     Route::get('/classes/{id}/edit', [ClassController::class, 'edit'])
-        ->name('classes.edit');
+            ->whereNumber('id')
+            ->name('classes.edit');
 
     Route::put('/classes/{id}', [ClassController::class, 'update'])
-        ->name('classes.update');
+            ->whereNumber('id')
+            ->name('classes.update');
 
     Route::delete('/classes/{id}', [ClassController::class, 'delete'])
-        ->name('classes.delete');
+            ->whereNumber('id')
+            ->name('classes.delete');
 
     Route::put('/classes/{id}/reactivate', [ClassController::class, 'reactivate'])
-        ->name('classes.reactivate');
-
+            ->whereNumber('id')
+            ->name('classes.reactivate');
 });
 
 // =====================================================
 // Class Schedule Management - Access Control
 // =====================================================
 // All logged-in users can VIEW class schedules
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 
     Route::get('/class-schedules', [ClassScheduleController::class, 'index'])
             ->name('class-schedules.index');
 });
 
 // Only ADMIN can manage class schedules
-Route::middleware(['auth', 'admin'])->group(function () {
+Route::middleware(['auth', 'prevent-back-history', 'admin'])->group(function () {
 
     Route::get('/class-schedules/create', [ClassScheduleController::class, 'create'])
             ->name('class-schedules.create');
@@ -98,12 +98,15 @@ Route::middleware(['auth', 'admin'])->group(function () {
             ->name('class-schedules.store');
 
     Route::get('/class-schedules/{id}/edit', [ClassScheduleController::class, 'edit'])
+            ->whereNumber('id')
             ->name('class-schedules.edit');
 
     Route::put('/class-schedules/{id}', [ClassScheduleController::class, 'update'])
+            ->whereNumber('id')
             ->name('class-schedules.update');
 
     Route::delete('/class-schedules/{id}', [ClassScheduleController::class, 'delete'])
+            ->whereNumber('id')
             ->name('class-schedules.delete');
 });
 
@@ -118,7 +121,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/reset-password/{token}', [UserController::class, 'resetForm'])->name('password.reset');
     Route::post('/reset-password', [UserController::class, 'resetPassword'])->middleware('throttle:6,1')->name('password.update');
 });
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::post('/logout', [UserController::class, 'logout'])->name('logout');
     Route::get('/account', [UserController::class, 'profile'])->name('account.home');
     Route::get('/profile', [UserController::class, 'profile'])->name('profile.edit');
