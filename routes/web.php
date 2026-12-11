@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\ClassScheduleController;
+use App\Http\Controllers\EnrollmentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -107,4 +108,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->whereNumber('user')->name('users.edit');
     Route::put('/users/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
     Route::patch('/users/{user}/status', [UserController::class, 'changeStatus'])->whereNumber('user')->name('users.status');
+});
+
+// Student class enrollment
+Route::middleware('auth')->group(function () {
+    Route::get('/enrollment', [EnrollmentController::class, 'index'])
+        ->name('enrollment.index');
+
+    Route::get(
+        '/enrollment/courses/{courseId}',
+        [EnrollmentController::class, 'course']
+    )
+        ->whereNumber('courseId')
+        ->name('enrollment.course');
 });
