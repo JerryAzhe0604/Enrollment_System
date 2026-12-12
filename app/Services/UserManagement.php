@@ -38,7 +38,11 @@ class UserManagement implements SplSubject
         'resetPassword',
     ];
 
-    public function __construct(private AccountAccessObserver $accessObserver, private AccountAuditObserver $auditObserver)
+    public function __construct(
+        private AccountAccessObserver $accessObserver,
+        private AccountAuditObserver $auditObserver,
+        private StudentTimetableClient $timetables,
+    )
     {
         $this->observers = new SplObjectStorage();
         $this->attach($accessObserver);
@@ -496,10 +500,15 @@ class UserManagement implements SplSubject
 
     private function performAccountDetails(User $actor, User $target): array
     {
+        $linkedRecords = $this->linkedRecordsFor($actor, $target);
+
         return [
             'user' => $target,
             'changes' => $target->accountChanges()->latest('id')->limit(5)->get(),
-            'linkedRecords' => $this->linkedRecordsFor($actor, $target),
+            'linkedRecords' => $linkedRecords,
+            'studentTimetable' => $target->role === 'student'
+                ? $this->timetables->forStudent($actor, $target, $linkedRecords)
+                : null,
         ];
     }
 
@@ -1106,7 +1115,7 @@ class UserManagement implements SplSubject
                     }
                     $summary = 'Class #' . (int) $row['class_id'];
                 }
-                $records[] = [
+                $record = [
                     'id' => (int) $row[$idKey],
                     'summary' => $summary,
                     'status' => mb_substr(
@@ -1115,6 +1124,14 @@ class UserManagement implements SplSubject
                         30,
                     ),
                 ];
+                if ($service === 'enrollments') {
+                    $record['class_id'] = (int) $row['class_id'];
+                    $record['section'] = $row['section'] ?? null;
+                    $record['study_year'] = $row['study_year'] ?? null;
+                    $record['semester'] = $row['semester'] ?? null;
+                }
+                $records[] = $record;
+
                 if (count($records) >= 100) {
                     break;
                 }
