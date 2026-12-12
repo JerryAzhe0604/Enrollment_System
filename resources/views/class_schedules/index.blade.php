@@ -6,22 +6,33 @@
 
     <div>
         <h1>Class Schedule Management</h1>
-
-        <p>
-            Manage recurring 13-week class schedules,
-            times and classrooms.
-        </p>
+        <p>Manage class schedules, classrooms, dates and times.</p>
     </div>
 
+    <div>
 
-    @if(auth()->user()->isAdmin())
+        {{-- Admin --}}
+        @if(auth()->user()->role === 'admin')
 
-    <a href="{{ route('class-schedules.create') }}"
-       class="btn btn-primary">
-        + Create Schedule
-    </a>
+        <a href="{{ route('class-schedules.create') }}"
+           class="btn btn-primary">
+            Create Schedule
+        </a>
 
-    @endif
+        @endif
+
+
+        {{-- Lecturer --}}
+        @if(auth()->user()->role === 'lecturer')
+
+        <a href="{{ route('class-schedules.timetable') }}"
+           class="btn btn-primary">
+            My Timetable
+        </a>
+
+        @endif
+
+    </div>
 
 </div>
 
@@ -39,6 +50,40 @@
 
 <div class="alert alert-danger">
     {{ session('error') }}
+</div>
+
+@endif
+
+{{-- Admin Only: Search Schedule by Lecturer --}}
+@if(auth()->user()->isAdmin())
+
+<div class="card" style="margin-bottom: 20px;">
+
+    <form action="{{ route('class-schedules.index') }}"
+          method="GET"
+          style="display: flex; gap: 10px; align-items: center;">
+
+        {{-- Search Lecturer Name --}}
+        <input type="text"
+               name="lecturer"
+               class="filter-input"
+               placeholder="Search lecturer name..."
+               value="{{ request('lecturer') }}">
+
+        {{-- Search Button --}}
+        <button type="submit"
+                class="btn btn-primary">
+            Search
+        </button>
+
+        {{-- Reset Button --}}
+        <a href="{{ route('class-schedules.index') }}"
+           class="btn btn-reset">
+            Reset
+        </a>
+
+    </form>
+
 </div>
 
 @endif

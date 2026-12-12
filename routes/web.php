@@ -89,6 +89,15 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
             ->name('class-schedules.index');
 });
 
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
+
+    Route::get('/class-schedules', [ClassScheduleController::class, 'index'])
+            ->name('class-schedules.index');
+
+    Route::get('/my-timetable', [ClassScheduleController::class, 'lecturerTimetable'])
+            ->name('class-schedules.timetable');
+});
+
 // Only ADMIN can manage class schedules
 Route::middleware(['auth', 'prevent-back-history', 'admin'])->group(function () {
 

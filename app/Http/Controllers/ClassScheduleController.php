@@ -21,11 +21,30 @@ class ClassScheduleController extends Controller {
       |--------------------------------------------------------------------------
      */
 
-    public function index() {
-        $schedules = ClassScheduleModel::with([
-                    'classInfo.course',
-                    'classInfo.lecturer'
-                ])
+    public function index(Request $request) {
+        // Load schedule together with course and lecturer information
+        $query = ClassScheduleModel::with([
+            'classInfo.course',
+            'classInfo.lecturer'
+        ]);
+
+        // Admin can search schedules by lecturer name
+        if ($request->filled('lecturer')) {
+
+            $lecturer = $request->input('lecturer');
+
+            $query->whereHas('classInfo.lecturer', function ($q) use ($lecturer) {
+
+                $q->where(
+                        'name',
+                        'LIKE',
+                        '%' . $lecturer . '%'
+                );
+            });
+        }
+
+        //Sort schedules by date and time
+        $schedules = $query
                 ->orderBy('start_date')
                 ->orderBy('start_time')
                 ->get();
@@ -674,5 +693,65 @@ class ClassScheduleController extends Controller {
                 $newEnd->gt(
                         $existingStart
                 );
+    }
+
+    /*
+      |--------------------------------------------------------------------------
+      | Lecturer Timetable
+      |--------------------------------------------------------------------------
+     */
+
+    public function lecturerTimetable() {
+
+        // Only Lecturer can access My Timetable
+        if (auth()->user()->role !== 'lecturer') {
+            abort(403, 'Unauthorized access.');
+        }
+
+        $lecturerId = auth()->id();
+
+        $schedules = ClassScheduleModel::with([
+                    'classInfo.course',
+                    'classInfo.lecturer'
+                ])
+                ->where('status', 'Active')
+                ->whereHas('classInfo', function ($query) use ($lecturerId) {
+                    $query->where('lecturer_id', $lecturerId);
+                })
+                ->orderBy('start_date')
+                ->orderBy('start_time')
+                ->get();
+
+        /*
+          |--------------------------------------------------------------------------
+          | Calculate timetable duration using Strategy Pattern
+          |--------------------------------------------------------------------------
+         */
+
+        foreach ($schedules as $schedule) {
+
+            // Get duration from Schedule Strategy
+            $duration = $this->getClassDuration(
+                    $schedule->classInfo->section
+            );
+
+            $start = Carbon::createFromFormat(
+                    'H:i:s',
+                    $schedule->start_time
+            );
+
+            // Add calculated values for timetable display
+            $schedule->duration_minutes = $duration * 60;
+
+            $schedule->display_end_time = $start
+                    ->copy()
+                    ->addHours($duration)
+                    ->format('H:i');
+        }
+
+        return view(
+                'class_schedules.timetable',
+                compact('schedules')
+        );
     }
 }
