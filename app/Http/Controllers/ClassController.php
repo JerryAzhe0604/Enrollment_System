@@ -170,6 +170,21 @@ class ClassController extends Controller {
             ]);
         }
 
+        // Dependency Validation:
+        // A class cannot be cancelled if a class schedule already exists.
+        if (
+                $class->status !== 'Cancelled' &&
+                $validated['status'] === 'Cancelled' &&
+                $class->schedules()->exists()
+        ) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'status' =>
+                                'This class cannot be cancelled because a class schedule has already been created.'
+            ]);
+        }
+
         /*
          * Regenerate the class group only when:
          * 1. Course changes, OR
@@ -217,13 +232,31 @@ class ClassController extends Controller {
     }
 
     // DELETE
+// DELETE
     public function delete($id) {
+        $class = ClassModel::findOrFail($id);
+
+        // Dependency Validation:
+        // A class cannot be deleted if a class schedule already exists.
+        if ($class->schedules()->exists()) {
+            return redirect()
+                            ->route('classes.index')
+                            ->with(
+                                    'error',
+                                    'This class cannot be deleted because a class schedule has already been created.'
+                            );
+        }
+
+        // Command Pattern
         $command = new DeleteClassCommand($id);
         $command->execute();
 
         return redirect()
                         ->route('classes.index')
-                        ->with('success', 'Class deleted successfully.');
+                        ->with(
+                                'success',
+                                'Class deleted successfully.'
+                        );
     }
 
     // Get active lecturers from User Management Web Service

@@ -25,6 +25,15 @@
 
 @endif
 
+<!-- Error Message -->
+@if (session('error'))
+
+<div class="alert-error">
+    {{ session('error') }}
+</div>
+
+@endif
+
 
 <!-- Class Management Card -->
 <div class="card">

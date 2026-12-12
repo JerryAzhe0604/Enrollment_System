@@ -38,4 +38,12 @@ class ClassModel extends Model {
     public function lecturer() {
         return $this->belongsTo(User::class, 'lecturer_id', 'id');
     }
+
+    public function schedules() {
+        return $this->hasMany(
+                        ClassScheduleModel::class,
+                        'class_id',
+                        'class_id'
+                );
+    }
 }

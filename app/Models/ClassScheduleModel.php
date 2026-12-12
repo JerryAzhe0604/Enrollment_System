@@ -25,4 +25,12 @@ class ClassScheduleModel extends Model {
                         'class_id'
                 );
     }
+
+    public function enrollments() {
+        return $this->hasMany(
+                        EnrollmentSelection::class,
+                        'class_id',
+                        'class_id'
+                );
+    }
 }

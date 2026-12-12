@@ -81,6 +81,22 @@ class ClassScheduleController extends Controller {
         // Validate input
         $validated = $this->validateSchedule($request);
 
+        // Dependency Validation:
+        // A class schedule cannot be made inactive
+        // if students have already enrolled in the class.
+        if (
+                $schedule->status === 'Active' &&
+                $validated['status'] === 'Inactive' &&
+                $schedule->enrollments()->exists()
+        ) {
+            return back()
+                            ->withInput()
+                            ->withErrors([
+                                'status' =>
+                                'This class schedule cannot be made inactive because students have already enrolled in this class.'
+            ]);
+        }
+
         // Get start date and automatically determine day
         $startDate = Carbon::parse(
                 $validated['start_date']
@@ -280,6 +296,19 @@ class ClassScheduleController extends Controller {
 
     public function delete($id) {
         $schedule = ClassScheduleModel::findOrFail($id);
+
+        // Dependency Validation:
+        // A class schedule cannot be deleted
+        // if students have already enrolled in the class.
+        if ($schedule->enrollments()->exists()) {
+
+            return redirect()
+                            ->route('class-schedules.index')
+                            ->with(
+                                    'error',
+                                    'This class schedule cannot be deleted because students have already enrolled in this class.'
+                            );
+        }
 
         $schedule->delete();
 
