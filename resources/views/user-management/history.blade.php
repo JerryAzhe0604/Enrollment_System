@@ -55,14 +55,14 @@
     <style>
         .history-filters {
             display:grid;
-            grid-template-columns:1fr 1.3fr 1fr 1fr auto;
+            grid-template-columns:repeat(4, minmax(0, 1fr)) auto;
             gap:12px;
             align-items:end;
             margin:22px 0
         }
         .history-filters .actions {
             margin:0;
-            min-height:40px
+            min-height:44px
         }
         .history-entry {
             border:1px solid #dde4ed;
@@ -125,7 +125,7 @@
         }
         @media(max-width:800px) {
             .history-filters {
-                grid-template-columns:1fr 1fr
+                grid-template-columns:repeat(2, minmax(0, 1fr))
             }
             .history-filters .actions {
                 grid-column:1/-1
@@ -136,7 +136,7 @@
         }
         @media(max-width:480px) {
             .history-filters {
-                grid-template-columns:1fr
+                grid-template-columns:minmax(0, 1fr)
             }
         }
     </style>
@@ -213,12 +213,12 @@
         </form>
         @forelse($logs as $log)
             @php
-                        $oldValues = $log->old_values ?? [];
-                        $newValues = $log->new_values ?? [];
-                        $fields = array_unique(array_merge(array_keys($oldValues), array_keys($newValues)));
-                        $actionTitle = $actionLabels[$log->action]
-                            ?? ucwords(str_replace(['.', '_'], ' ', $log->action));
-                    @endphp
+                $oldValues = $log->old_values ?? [];
+                $newValues = $log->new_values ?? [];
+                $fields = array_unique(array_merge(array_keys($oldValues), array_keys($newValues)));
+                $actionTitle = $actionLabels[$log->action]
+                    ?? ucwords(str_replace(['.', '_'], ' ', $log->action));
+            @endphp
             <section class="history-entry" aria-labelledby="history-log-{{ $log->id }}">
                 <div class="history-heading">
                     <div>
