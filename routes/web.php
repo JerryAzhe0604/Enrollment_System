@@ -149,48 +149,54 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 });
 
 // Student class enrollment
-Route::middleware('auth')->group(function () {
-    Route::get('/enrollment', [EnrollmentController::class, 'index'])
-            ->name('enrollment.index');
+Route::middleware([
+    'auth',
+    \App\Http\Middleware\LoadEnrollmentStudent::class,
+])->group(function () {
+    Route::get('/enrollment', [
+        EnrollmentController::class,
+        'index',
+    ])->name('enrollment.index');
 
-    Route::get(
-                    '/enrollment/courses/{courseId}',
-                    [EnrollmentController::class, 'course']
-            )
+    Route::get('/enrollment/courses/{courseId}', [
+                EnrollmentController::class,
+                'course',
+            ])
             ->whereNumber('courseId')
             ->name('enrollment.course');
 
     Route::get(
                     '/enrollment/courses/{courseId}/timeslots/{section}',
-                    [EnrollmentController::class, 'timeslots']
+                    [
+                        EnrollmentController::class,
+                        'timeslots',
+                    ]
             )
             ->whereNumber('courseId')
             ->whereIn('section', ['Lecture', 'Practical', 'Tutorial'])
             ->name('enrollment.timeslots');
 
-    Route::post(
-                    '/enrollment/classes/{classId}/reserve',
-                    [EnrollmentController::class, 'reserve']
-            )
+    Route::post('/enrollment/classes/{classId}/reserve', [
+                EnrollmentController::class,
+                'reserve',
+            ])
             ->whereNumber('classId')
             ->name('enrollment.reserve');
 
-    Route::delete(
-                    '/enrollment/classes/{classId}/reservation',
-                    [EnrollmentController::class, 'remove']
-            )
+    Route::delete('/enrollment/classes/{classId}/reservation', [
+                EnrollmentController::class,
+                'remove',
+            ])
             ->whereNumber('classId')
             ->name('enrollment.remove');
 
-    Route::middleware('auth')->group(function () {
-        Route::get('/enrollment/review', [
-            \App\Http\Controllers\EnrollmentReviewController::class,
-            'show',
-        ])->name('enrollment.review');
+    Route::get('/enrollment/review', [
+        \App\Http\Controllers\EnrollmentReviewController::class,
+        'show',
+    ])->name('enrollment.review');
 
-        Route::post('/enrollment/confirm', [
-            \App\Http\Controllers\EnrollmentReviewController::class,
-            'confirm',
-        ])->name('enrollment.confirm');
-    });
+    Route::post('/enrollment/confirm', [
+        \App\Http\Controllers\EnrollmentReviewController::class,
+        'confirm',
+    ])->name('enrollment.confirm');
 });

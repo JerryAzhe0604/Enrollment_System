@@ -13,9 +13,9 @@ use Illuminate\Validation\ValidationException;
 
 class EnrollmentFacade {
 
-    private EnrollmentMockDriver $driver;
+    private EnrollmentDataService $driver;
 
-    public function __construct(EnrollmentMockDriver $driver) {
+    public function __construct(EnrollmentDataService $driver) {
         $this->driver = $driver;
     }
 
@@ -25,7 +25,7 @@ class EnrollmentFacade {
     public function getEnrollmentOverview(User $student): array {
         $this->checkStudent($student);
 
-        // Temporarily obtain academic information from the mock driver.
+        $profile = $this->driver->getStudentProfile();
         $term = $this->driver->getStudentTerm();
 
         $courses = $this->driver->getAvailableCourses(
@@ -33,7 +33,6 @@ class EnrollmentFacade {
                 $term['semester']
         );
 
-        // Count each main course's credit hours once.
         $mainCreditHours = $courses
                 ->where('course_type', 'Main Course')
                 ->sum('credit_hour');
@@ -45,7 +44,7 @@ class EnrollmentFacade {
             'main_credit_hours' => $mainCreditHours,
             'minimum_credit_hours' => 16,
             'maximum_credit_hours' => 20,
-            'enrollment_eligible' => (bool) $student->enrollment_eligible,
+            'enrollment_eligible' => $profile['enrollment_eligible'],
         ];
     }
 
@@ -199,10 +198,11 @@ class EnrollmentFacade {
                 'end_date' => $endDate->format('d M Y'),
                 'classroom' => $schedule->classroom,
                 'capacity' => $class->capacity,
+                'occupied_seats' => $occupied,
                 'available_seats' => $availableSeats,
                 'status' => $status,
                 'conflicts' => $conflicts,
-                'can_select' => $status === 'available' && $student->enrollment_eligible && !($plan?->isConfirmed() ?? false),
+                'can_select' => $status === 'available' && $this->driver->getStudentProfile()['enrollment_eligible'] && !($plan?->isConfirmed() ?? false),
                 'can_remove' => $status === 'reserved' && !($plan?->isConfirmed() ?? false),
             ];
         }
@@ -229,6 +229,8 @@ class EnrollmentFacade {
                 403,
                 'Only active student accounts can access enrollment.'
         );
+
+        $this->driver->assertStudentContext($student);
     }
 
     private function getPlanData(User $student): array {
@@ -516,5 +518,50 @@ class EnrollmentFacade {
             'completed_course_credits' => $completedCredits,
             'plan_confirmed' => $plan?->isConfirmed() ?? false,
         ]);
+    }
+
+    public function getConfirmedEnrollments(
+            int $studentId,
+            int $page = 1
+    ): array {
+        $records = EnrollmentSelection::with('plan')
+                ->whereHas('plan', function ($query) use ($studentId) {
+                    $query->where('student_id', $studentId)
+                            ->where('status', EnrollmentPlan::STATUS_CONFIRMED);
+                })
+                ->orderBy('id')
+                ->paginate(100, ['*'], 'page', $page);
+
+        $data = $records->getCollection()
+                ->map(function ($selection) {
+                    $plan = $selection->plan;
+
+                    return [
+                        'id' => (int) $selection->id,
+                        'student_id' => (int) $plan->student_id,
+                        'class_id' => (int) $selection->class_id,
+                        'course_id' => (int) $selection->course_id,
+                        'section' => $selection->section,
+                        'status' => $plan->status,
+                        'study_year' => (int) $plan->study_year,
+                        'semester' => (int) $plan->semester,
+                        'confirmed_at' => $plan->confirmed_at?->copy()
+                                ->utc()
+                                ->format('Y-m-d H:i:s'),
+                    ];
+                })
+                ->values()
+                ->all();
+
+        return [
+            'message' => 'Confirmed enrollment records retrieved.',
+            'data' => $data,
+            'meta' => [
+                'current_page' => $records->currentPage(),
+                'last_page' => $records->lastPage(),
+                'per_page' => $records->perPage(),
+                'total' => $records->total(),
+            ],
+        ];
     }
 }
