@@ -161,7 +161,6 @@ class EnrollmentCourseClient {
                 'The course service response did not match the request.'
         );
 
-        // Display objects compatible with the existing views.
         $courses = collect($payload['data'])->map(
                 fn($row) => (object) [
                     'course_id' => (int) $row['course_id'],

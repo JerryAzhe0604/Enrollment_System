@@ -19,9 +19,6 @@ class EnrollmentFacade {
         $this->driver = $driver;
     }
 
-    /**
-     * Information displayed on the student's enrolment page.
-     */
     public function getEnrollmentOverview(User $student): array {
         $this->checkStudent($student);
 
@@ -48,16 +45,12 @@ class EnrollmentFacade {
         ];
     }
 
-    /**
-     * Information displayed after clicking View Classes.
-     */
     public function getCourseDetails(
             User $student,
             int $courseId
     ): array {
         $overview = $this->getEnrollmentOverview($student);
 
-        // Only allow courses allocated to the student's term.
         $course = $overview['courses']->firstWhere(
                 'course_id',
                 $courseId
@@ -92,46 +85,29 @@ class EnrollmentFacade {
                 'This class type is not available for this course.'
         );
 
-        // Available class schedules for this course and class type.
-        $schedules = ClassScheduleModel::with('classInfo.lecturer')
-                ->where('status', 'Active')
-                ->whereNotNull('start_date')
-                ->whereHas('classInfo', function ($query) use ($courseId, $section) {
-                    $query->where('course_id', $courseId)
-                            ->where('section', $section)
-                            ->where('status', 'Active')
-                            ->whereHas('lecturer', function ($query) {
-                                $query->where('role', 'lecturer')
-                                        ->where('account_status', 'active');
-                            });
-                })
-                ->orderBy('start_date')
-                ->orderBy('start_time')
-                ->get();
+        $schedules = $this->driver->getSchedulesForCourse(
+                $courseId,
+                $section
+        );
 
-        // Seats occupied by confirmed enrolments and active reservations.
         $occupiedSeats = EnrollmentSelection::holdingSeats()
                 ->whereIn('class_id', $schedules->pluck('class_id'))
                 ->selectRaw('class_id, COUNT(*) AS total')
                 ->groupBy('class_id')
                 ->pluck('total', 'class_id');
 
-        // The current student's active plan.
         $plan = EnrollmentPlan::where($this->getPlanData($student))
                 ->holdingSeats()
                 ->first();
 
         $selectedClassIds = $plan ? $plan->selections()->pluck('class_id') : collect();
 
-        $selectedSchedules = ClassScheduleModel::with('classInfo.course')
-                ->whereIn('class_id', $selectedClassIds)
-                ->where('status', 'Active')
-                ->whereNotNull('start_date')
-                ->get();
+        $selectedSchedules = $this->driver->getSchedulesForClasses(
+                $selectedClassIds
+        );
 
         $timeslots = [];
 
-        // Check each available option separately.
         foreach ($schedules as $schedule) {
             $class = $schedule->classInfo;
 
@@ -145,15 +121,11 @@ class EnrollmentFacade {
             $availableSeats = max(0, $class->capacity - $occupied);
 
             $status = $availableSeats > 0 ? 'available' : 'full';
-
-            // Each option has its own list of conflicts.
             $conflicts = [];
 
             foreach ($selectedSchedules as $selectedSchedule) {
                 $selectedClass = $selectedSchedule->classInfo;
 
-                // A different group replaces the previous group
-                // for the same course and class type.
                 if (
                         $selectedClass->course_id == $courseId && $selectedClass->section === $section
                 ) {
@@ -172,8 +144,10 @@ class EnrollmentFacade {
 
                     $conflicts[] = [
                         'course_id' => $selectedClass->course_id,
-                        'course_code' => $selectedClass->course->course_code,
-                        'course_name' => $selectedClass->course->course_name,
+                        'course_code' =>
+                        $selectedClass->course->course_code,
+                        'course_name' =>
+                        $selectedClass->course->course_name,
                         'section' => $selectedClass->section,
                         'class_group' => $selectedClass->class_group,
                         'day' => $selectedSchedule->day,
@@ -202,7 +176,8 @@ class EnrollmentFacade {
                 'available_seats' => $availableSeats,
                 'status' => $status,
                 'conflicts' => $conflicts,
-                'can_select' => $status === 'available' && $this->driver->getStudentProfile()['enrollment_eligible'] && !($plan?->isConfirmed() ?? false),
+                'can_select' => $status === 'available' && $this->driver
+                        ->getStudentProfile()['enrollment_eligible'] && !($plan?->isConfirmed() ?? false),
                 'can_remove' => $status === 'reserved' && !($plan?->isConfirmed() ?? false),
             ];
         }
@@ -215,14 +190,13 @@ class EnrollmentFacade {
             'plan_confirmed' => $plan?->isConfirmed() ?? false,
             'reservation_seconds' => $plan && !$plan->isConfirmed() ? max(
                     0,
-                    (int) ceil(now()->diffInSeconds($plan->expires_at, false))
+                    (int) ceil(
+                            now()->diffInSeconds($plan->expires_at, false)
+                    )
             ) : null,
         ];
     }
 
-    /**
-     * Only active student accounts may access this module.
-     */
     private function checkStudent(User $student): void {
         abort_unless(
                 $student->role === 'student' && $student->account_status === 'active',
@@ -244,14 +218,13 @@ class EnrollmentFacade {
     }
 
     private function schedulesClash(
-            ClassScheduleModel $first,
-            ClassScheduleModel $second
+            object $first,
+            object $second
     ): bool {
         if ($first->day !== $second->day) {
             return false;
         }
 
-        // Check whether their 13-week periods overlap.
         $firstDate = Carbon::parse($first->start_date);
         $secondDate = Carbon::parse($second->start_date);
 
@@ -261,14 +234,15 @@ class EnrollmentFacade {
             return false;
         }
 
-        // Convert times to minutes for an easy comparison.
         $firstTime = explode(':', $first->start_time);
         $secondTime = explode(':', $second->start_time);
 
         $firstStart = (int) $firstTime[0] * 60 + (int) $firstTime[1];
+
         $secondStart = (int) $secondTime[0] * 60 + (int) $secondTime[1];
 
         $firstEnd = $firstStart + $first->classInfo->duration * 60;
+
         $secondEnd = $secondStart + $second->classInfo->duration * 60;
 
         return $firstStart < $secondEnd && $secondStart < $firstEnd;
@@ -276,7 +250,7 @@ class EnrollmentFacade {
 
     public function reserveSeat(User $student, int $classId): array {
         return DB::transaction(function () use ($student, $classId) {
-                    // Serialize requests from the same student.
+
                     $student = User::whereKey($student->id)
                             ->lockForUpdate()
                             ->firstOrFail();
@@ -289,7 +263,7 @@ class EnrollmentFacade {
                         ]);
                     }
 
-                    // Lock the class before checking its available seats.
+
                     $class = ClassModel::whereKey($classId)
                             ->lockForUpdate()
                             ->firstOrFail();
@@ -309,14 +283,14 @@ class EnrollmentFacade {
                         ]);
                     }
 
-                    // Expired plans start again with no previous selections.
+
                     if ($plan->isExpired()) {
                         $plan->selections()->delete();
                         $plan->expires_at = null;
                         $plan->save();
                     }
 
-                    // Reuse the same availability and clash checks as the display.
+
                     $data = $this->getAvailableTimeslots(
                             $student,
                             $class->course_id,
@@ -346,7 +320,7 @@ class EnrollmentFacade {
                         ]);
                     }
 
-                    // Check again in case the timer expired during this request.
+
                     if ($plan->isExpired()) {
                         throw ValidationException::withMessages([
                                     'enrollment' =>
@@ -354,7 +328,7 @@ class EnrollmentFacade {
                         ]);
                     }
 
-                    // Replace only this course's selected group for this class type.
+
                     $plan->selections()->updateOrCreate(
                             [
                                 'course_id' => $class->course_id,
@@ -365,7 +339,6 @@ class EnrollmentFacade {
                             ]
                     );
 
-                    // Start the timer only for the first successful selection.
                     if ($plan->expires_at === null) {
                         $plan->expires_at = now()->addMinutes(30);
                         $plan->save();
@@ -401,7 +374,7 @@ class EnrollmentFacade {
                     }
 
                     if ($plan) {
-                        // This deletes only the current student's reservation.
+
                         $plan->selections()
                                 ->where('class_id', $classId)
                                 ->delete();
@@ -422,7 +395,6 @@ class EnrollmentFacade {
     public function getEnrollmentDashboard(User $student): array {
         $overview = $this->getEnrollmentOverview($student);
 
-        // Only confirmed plans and unexpired reservations are displayed.
         $plan = EnrollmentPlan::where($this->getPlanData($student))
                 ->holdingSeats()
                 ->with([
@@ -433,13 +405,8 @@ class EnrollmentFacade {
 
         $selections = $plan?->selections ?? collect();
 
-        $schedules = ClassScheduleModel::whereIn(
-                        'class_id',
-                        $selections->pluck('class_id')
-                )
-                ->where('status', 'Active')
-                ->whereNotNull('start_date')
-                ->get()
+        $schedules = $this->driver
+                ->getSchedulesForClasses($selections->pluck('class_id'))
                 ->keyBy('class_id');
 
         $rows = $selections->map(function ($selection) use (
@@ -500,7 +467,7 @@ class EnrollmentFacade {
             $allSelected = count($required) > 0 && $missing->isEmpty();
 
             if ($allSelected) {
-                // Count the course once, not once per class type.
+
                 $completedCredits += $course->credit_hour;
             }
 

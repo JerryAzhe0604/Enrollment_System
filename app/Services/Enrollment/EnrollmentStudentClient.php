@@ -42,7 +42,7 @@ class EnrollmentStudentClient {
             return $cached;
         }
 
-        // Never begin an HTTP request while holding database locks.
+
         abort_if(
                 DB::transactionLevel() > 0,
                 503,
@@ -187,7 +187,6 @@ class EnrollmentStudentClient {
             'student_semester' => (int) $data['student_semester'],
         ];
 
-        // Shared only within this request, not across page requests.
         $this->request->attributes->set(
                 self::CACHE_KEY,
                 $profile

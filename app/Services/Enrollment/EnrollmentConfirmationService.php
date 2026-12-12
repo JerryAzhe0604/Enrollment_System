@@ -42,7 +42,7 @@ class EnrollmentConfirmationService {
 
     public function confirm(User $student, string $reviewToken): void {
         DB::transaction(function () use ($student, $reviewToken) {
-            // Serialize enrollment changes from the same student.
+
             $student = User::whereKey($student->id)
                     ->lockForUpdate()
                     ->firstOrFail();
@@ -63,7 +63,7 @@ class EnrollmentConfirmationService {
                 ]);
             }
 
-            // Repeated submissions do not consume seats twice.
+
             if ($plan->isConfirmed()) {
                 return;
             }
@@ -78,7 +78,6 @@ class EnrollmentConfirmationService {
                     ->sort()
                     ->values();
 
-            // Use a consistent lock order for competing requests.
             $classes = ClassModel::whereIn('class_id', $classIds)
                     ->orderBy('class_id')
                     ->lockForUpdate()
@@ -105,7 +104,6 @@ class EnrollmentConfirmationService {
                     ->lockForUpdate()
                     ->get();
 
-            // Recheck everything after acquiring the locks.
             $overview = $this->facade->getEnrollmentOverview($student);
             $review = $this->buildReview($student, $plan, $overview);
 
@@ -115,7 +113,7 @@ class EnrollmentConfirmationService {
                 ]);
             }
 
-            // Detect changes made after the review page was loaded.
+
             if (!hash_equals($review['review_token'], $reviewToken)) {
                 throw ValidationException::withMessages([
                             'enrollment' =>
@@ -166,7 +164,6 @@ class EnrollmentConfirmationService {
             $overview['maximum_credit_hours'],
         ];
 
-        // Confirmed timetables use their saved snapshot.
         if ($plan?->isConfirmed()) {
             $snapshot = $plan->timetable_snapshot ?? [];
 
@@ -210,17 +207,10 @@ class EnrollmentConfirmationService {
             $issues[] = 'No classes have been selected.';
         }
 
-        $schedules = ClassScheduleModel::whereIn(
-                        'class_id',
-                        $selections->pluck('class_id')
-                )
-                ->where('status', 'Active')
-                ->whereNotNull('start_date')
-                ->orderBy('schedule_id')
-                ->get()
+        $schedules = $this->driver
+                ->getSchedulesForClasses($selections->pluck('class_id'))
                 ->groupBy('class_id');
 
-        // Exclude this student's plan when checking remaining capacity.
         $otherOccupancy = EnrollmentSelection::holdingSeats()
                 ->whereIn('class_id', $selections->pluck('class_id'))
                 ->where('enrollment_plan_id', '!=', $plan?->id ?? 0)
@@ -237,12 +227,12 @@ class EnrollmentConfirmationService {
             );
 
             if ($chosen->isNotEmpty()) {
-                // Count each selected course only once.
+
                 $creditHours += $course->credit_hour;
             }
 
-            // Main courses are compulsory.
-            // Electives need complete selections only when chosen.
+
+
             if (
                     $course->course_type !== 'Main Course' && $chosen->isEmpty()
             ) {
@@ -365,7 +355,7 @@ class EnrollmentConfirmationService {
             ];
         }
 
-        // Recheck clashes, including changes made by administrators.
+
         for ($i = 0; $i < count($slots); $i++) {
             for ($j = $i + 1; $j < count($slots); $j++) {
                 $a = $slots[$i];
@@ -382,7 +372,7 @@ class EnrollmentConfirmationService {
             }
         }
 
-        // This detects a stale review page; CSRF is handled separately.
+
         $reviewToken = hash('sha256', json_encode([
             'plan_id' => $plan?->id,
             'expires_at' => $plan?->expires_at?->toIso8601String(),

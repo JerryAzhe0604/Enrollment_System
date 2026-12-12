@@ -27,9 +27,9 @@
             }
 
 
-            /* =========================
-               Sidebar
-            ========================== */
+
+
+
 
             .sidebar {
                 width: 240px;
@@ -81,9 +81,9 @@
             }
 
 
-            /* =========================
-               Main Area
-            ========================== */
+
+
+
 
             .main {
                 margin-left: 240px;
@@ -92,9 +92,9 @@
             }
 
 
-            /* =========================
-               Topbar
-            ========================== */
+
+
+
 
             .topbar {
                 height: 65px;
@@ -136,9 +136,9 @@
             }
 
 
-            /* =========================
-               Page Content
-            ========================== */
+
+
+
 
             .content {
                 padding: 30px;
@@ -159,9 +159,9 @@
             }
 
 
-            /* =========================
-               Card
-            ========================== */
+
+
+
 
             .card {
                 background-color: white;
@@ -175,9 +175,9 @@
             }
 
 
-            /* =========================
-               Buttons
-            ========================== */
+
+
+
 
             .btn {
                 display: inline-block;
@@ -236,9 +236,9 @@
             }
 
 
-            /* =========================
-               Table
-            ========================== */
+
+
+
 
             table {
                 width: 100%;
@@ -274,9 +274,9 @@
             }
 
 
-            /* =========================
-               Status
-            ========================== */
+
+
+
 
             .status-active {
                 background-color: #d4edda;
@@ -304,9 +304,9 @@
             }
 
 
-            /* =========================
-               Alert
-            ========================== */
+
+
+
 
             .alert-success {
                 background-color: #d4edda;
@@ -321,9 +321,9 @@
             }
 
 
-            /* =========================
-               Forms
-            ========================== */
+
+
+
 
             .form-group {
                 margin-bottom: 20px;
@@ -374,9 +374,9 @@
             }
 
 
-            /* =========================
-               Form Buttons
-            ========================== */
+
+
+
 
             .form-actions {
                 display: flex;
@@ -389,9 +389,9 @@
             }
 
 
-            /* =========================
-               Error Message
-            ========================== */
+
+
+
 
             .alert-error {
                 background-color: #f8d7da;
@@ -413,9 +413,9 @@
             }
 
 
-            /* =========================
-               Dropdown
-            ========================== */
+
+
+
 
             select {
                 width: 100%;
@@ -469,9 +469,9 @@
             }
 
 
-            /* =========================
-               Search and Filter
-            ========================== */
+
+
+
 
             .filter-form {
                 display: flex;
@@ -539,9 +539,9 @@
             }
 
 
-            /* =========================
-               Class Table
-            ========================== */
+
+
+
 
             .card table {
                 width: 100%;
@@ -589,9 +589,9 @@
             }
 
 
-            /* =========================
-               Lecturer
-            ========================== */
+
+
+
 
             .lecturer-cell {
                 min-width: 190px;
@@ -633,9 +633,9 @@
             }
 
 
-            /* =========================
-               Actions
-            ========================== */
+
+
+
 
             .table-actions {
                 display: flex;
@@ -658,9 +658,9 @@
             }
 
 
-            /* =========================
-               Status
-            ========================== */
+
+
+
 
             .status-active,
             .status-cancelled {
@@ -696,10 +696,10 @@
             }
 
 
-            /* =========================
-               Prevent Important Values
-               From Wrapping
-            ========================== */
+
+
+
+
 
             .card table td:nth-child(2),
             .card table td:nth-child(4),
@@ -707,111 +707,6 @@
             .card table td:nth-child(6),
             .card table td:nth-child(7) {
                 white-space: nowrap;
-            }
-
-            /* =========================================================
-   WEEKLY TIMETABLE
-   ========================================================= */
-
-            .timetable-scroll {
-                width: 100%;
-                overflow-x: auto;
-                margin-top: 20px;
-            }
-
-            .timetable {
-                min-width: 1100px;
-                border: 1px solid #d5dce5;
-                border-radius: 6px;
-                overflow: hidden;
-                background: white;
-            }
-
-            .timetable-row {
-                display: grid;
-                grid-template-columns: 110px minmax(0, 1fr);
-                border-bottom: 1px solid #d5dce5;
-            }
-
-            .timetable-row:last-child {
-                border-bottom: none;
-            }
-
-            .day-label {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 12px 8px;
-                background: #e6ecf3;
-                font-weight: 600;
-                border-right: 1px solid #d5dce5;
-                text-align: center;
-            }
-
-            .hour-labels {
-                display: grid;
-                background: #f5f7fa;
-            }
-
-            .hour-label {
-                padding: 12px 4px;
-                text-align: center;
-                border-right: 1px solid #d5dce5;
-                font-size: 13px;
-                font-weight: 600;
-            }
-
-            .hour-label:last-child {
-                border-right: none;
-            }
-
-            .day-slots {
-                display: grid;
-                grid-auto-flow: row dense;
-                gap: 6px 0;
-                min-height: 100px;
-                padding: 6px 0;
-
-                background-image: linear-gradient(
-                    to right,
-                    #d5dce5 1px,
-                    transparent 1px
-                    );
-            }
-
-            .class-block {
-                margin: 0 3px;
-                padding: 10px 8px;
-                border-radius: 5px;
-                background: #2563a6;
-                color: white;
-                text-align: center;
-                overflow: hidden;
-                overflow-wrap: anywhere;
-                font-size: 13px;
-                line-height: 1.4;
-                min-height: 75px;
-            }
-
-            .class-block strong {
-                display: block;
-                margin-bottom: 4px;
-            }
-
-            .class-block p {
-                margin: 4px 0;
-            }
-
-            .class-block small {
-                display: block;
-                margin-top: 4px;
-                opacity: 0.9;
-            }
-
-            .timetable-empty {
-                padding: 30px;
-                text-align: center;
-                color: #64748b;
             }
 
             .pagination-container {
@@ -854,16 +749,20 @@
             }
 
         </style>
-
+        <link rel="stylesheet" href="{{ asset('css/timetable.css') }}">
+        @stack('styles')
     </head>
 
 
     <body>
+        @hasSection('student-body')
+        @yield('student-body')
+        @else
 
 
-        <!-- =========================
-             Sidebar
-        ========================== -->
+
+
+
 
         <div class="sidebar">
 
@@ -873,66 +772,73 @@
 
 
             <div class="sidebar-menu">
+                @if (auth()->user()->role === 'student')
+                <a href="{{ route('enrollment.index') }}">
+                    Enrollment
+                </a>
 
+                <a href="{{ route('profile.edit') }}">
+                    My Profile
+                </a>
 
-                <!-- Dashboard -->
-
+                @elseif (auth()->user()->role === 'lecturer')
                 <a href="{{ route('dashboard') }}">
                     Dashboard
                 </a>
 
-
-                <!-- Course Management -->
-
-                <a href="{{ route('courses.index') }}">
-                    Courses Management
+                <a href="{{ route('class-schedules.timetable') }}">
+                    Class Schedule
                 </a>
 
+                <a href="{{ route('account.home') }}">
+                    My Account
+                </a>
 
-                <!-- Class Management -->
+                @else
+                <a href="{{ route('dashboard') }}">
+                    Dashboard
+                </a>
+
+                <a href="{{ route('courses.index') }}">
+                    Course Management
+                </a>
 
                 <a href="{{ route('classes.index') }}">
                     Class Management
                 </a>
 
-
-                <!-- Class Schedule Management -->
-
                 <a href="{{ route('class-schedules.index') }}">
                     Class Schedule Management
                 </a>
 
-
-                <!-- Students - Module Not Completed Yet -->
-
-                <a href="#">
-                    Students
+                <a href="{{ route('users.index') }}">
+                    User Management
                 </a>
 
-
-                <!-- Enrollment - Module Not Completed Yet -->
-
-                <a href="#">
-                    Enrollment
+                <a href="{{ route('audit-logs.index') }}">
+                    Audit Logs
                 </a>
 
-
+                <a href="{{ route('account.home') }}">
+                    My Account
+                </a>
+                @endif
             </div>
 
         </div>
 
 
 
-        <!-- =========================
-             Main Area
-        ========================== -->
+
+
+
 
         <div class="main">
 
 
-            <!-- =========================
-                 Topbar
-            ========================== -->
+
+
+
 
             <div class="topbar">
 
@@ -944,7 +850,7 @@
                 </div>
 
 
-                <!-- Logged-in User Information -->
+
 
                 <div class="user-area">
 
@@ -958,7 +864,7 @@
                     </div>
 
 
-                    <!-- Logout -->
+
 
                     <form method="POST"
                           action="{{ route('logout') }}">
@@ -983,9 +889,9 @@
 
 
 
-            <!-- =========================
-                 Page Content
-            ========================== -->
+
+
+
 
             <div class="content">
 
@@ -996,7 +902,7 @@
 
         </div>
 
-
+        @endif
     </body>
 
 </html>

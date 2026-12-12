@@ -7,23 +7,25 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class LoadEnrollmentStudent
-{
+class LoadEnrollmentStudent {
+
     public function __construct(
-        private EnrollmentStudentClient $students
-    ) {}
+            private EnrollmentStudentClient $students
+    ) {
+        
+    }
 
     public function handle(
-        Request $request,
-        Closure $next
+            Request $request,
+            Closure $next
     ): Response {
         $this->students->current();
 
         $response = $next($request);
 
         $response->headers->set(
-            'Cache-Control',
-            'no-store, private'
+                'Cache-Control',
+                'no-store, private'
         );
 
         return $response;

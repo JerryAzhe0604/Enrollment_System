@@ -11,8 +11,6 @@ class ClassServiceController extends Controller {
     public function index(Request $request) {
         $query = ClassModel::with('course');
 
-        // User Management can request classes
-        // belonging to a specific lecturer.
         if ($request->filled('lecturerId')) {
             $request->validate([
                 'lecturerId' => 'integer|min:1',

@@ -11,20 +11,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
-class EnsureCourseServiceContract
-{
-    public function handle(Request $request, Closure $next): Response
-    {
+class EnsureCourseServiceContract {
+
+    public function handle(Request $request, Closure $next): Response {
         $queryId = $request->query('requestID');
         $headerId = $request->header('X-Request-ID');
 
-        $requestId = is_string($queryId) && Str::isUuid($queryId)
-            ? strtolower($queryId)
-            : (
-                is_string($headerId) && Str::isUuid($headerId)
-                    ? strtolower($headerId)
-                    : (string) Str::uuid()
-            );
+        $requestId = is_string($queryId) && Str::isUuid($queryId) ? strtolower($queryId) : (
+                is_string($headerId) && Str::isUuid($headerId) ? strtolower($headerId) : (string) Str::uuid()
+        );
 
         $request->attributes->set('course_request_id', $requestId);
 
@@ -33,93 +28,87 @@ class EnsureCourseServiceContract
 
         if (!is_string($expected) || strlen($expected) < 32) {
             return $this->failure(
-                $request,
-                503,
-                'Course service is not configured.'
-            );
+                            $request,
+                            503,
+                            'Course service is not configured.'
+                    );
         }
 
         if (
-            !is_string($supplied)
-            || !hash_equals($expected, $supplied)
+                !is_string($supplied) || !hash_equals($expected, $supplied)
         ) {
             return $this->failure(
-                $request,
-                401,
-                'Unauthenticated.'
-            );
+                            $request,
+                            401,
+                            'Unauthenticated.'
+                    );
         }
 
         if ($queryId === null && $headerId === null) {
             return $this->failure(
-                $request,
-                422,
-                'A requestID or X-Request-ID is required.'
-            );
+                            $request,
+                            422,
+                            'A requestID or X-Request-ID is required.'
+                    );
         }
 
         foreach ([$queryId, $headerId] as $id) {
             if (
-                $id !== null
-                && (!is_string($id) || !Str::isUuid($id))
+                    $id !== null && (!is_string($id) || !Str::isUuid($id))
             ) {
                 return $this->failure(
-                    $request,
-                    422,
-                    'The request ID must be a UUID.'
-                );
+                                $request,
+                                422,
+                                'The request ID must be a UUID.'
+                        );
             }
         }
 
         if (
-            $queryId !== null
-            && $headerId !== null
-            && strtolower($queryId) !== strtolower($headerId)
+                $queryId !== null && $headerId !== null && strtolower($queryId) !== strtolower($headerId)
         ) {
             return $this->failure(
-                $request,
-                422,
-                'The request IDs must match.'
-            );
+                            $request,
+                            422,
+                            'The request IDs must match.'
+                    );
         }
 
         try {
             return $next($request)->withHeaders([
-                'X-Request-ID' => $requestId,
-                'Cache-Control' => 'no-store',
-                'X-Content-Type-Options' => 'nosniff',
+                        'X-Request-ID' => $requestId,
+                        'Cache-Control' => 'no-store',
+                        'X-Content-Type-Options' => 'nosniff',
             ]);
         } catch (ValidationException $exception) {
             return $this->failure(
-                $request,
-                422,
-                'Invalid or missing request parameters.',
-                $exception->errors()
-            );
+                            $request,
+                            422,
+                            'Invalid or missing request parameters.',
+                            $exception->errors()
+                    );
         } catch (HttpExceptionInterface $exception) {
             return $this->failure(
-                $request,
-                $exception->getStatusCode(),
-                $exception->getStatusCode() === 429
-                    ? 'Too many requests. Try again later.'
-                    : 'The request could not be completed.'
-            )->withHeaders($exception->getHeaders());
+                            $request,
+                            $exception->getStatusCode(),
+                            $exception->getStatusCode() === 429 ? 'Too many requests. Try again later.' : 'The request could not be completed.'
+                    )->withHeaders($exception->getHeaders());
         } catch (Throwable $exception) {
             report($exception);
 
             return $this->failure(
-                $request,
-                500,
-                'Course service is unavailable.'
-            );
+                            $request,
+                            500,
+                            'Course service is unavailable.'
+                    );
         }
     }
 
     private function failure(
-        Request $request,
-        int $httpStatus,
-        string $message,
-        array $errors = []
+            Request $request,
+            int $httpStatus,
+            string $message,
+            array $errors = []
     ): JsonResponse {
         $requestId = $request->attributes->get('course_request_id');
 
@@ -136,12 +125,12 @@ class EnsureCourseServiceContract
         }
 
         return response()->json(
-            $body,
-            $httpStatus
-        )->withHeaders([
-            'X-Request-ID' => $requestId,
-            'Cache-Control' => 'no-store',
-            'X-Content-Type-Options' => 'nosniff',
+                        $body,
+                        $httpStatus
+                )->withHeaders([
+                    'X-Request-ID' => $requestId,
+                    'Cache-Control' => 'no-store',
+                    'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 }

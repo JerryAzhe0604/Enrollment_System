@@ -4,7 +4,7 @@
 
 @section('content')
 
-<!-- Page Header -->
+
 <h1 class="page-title">Class Management</h1>
 
 <p class="page-description">
@@ -16,7 +16,7 @@
 </p>
 
 
-<!-- Success Message -->
+
 @if (session('success'))
 
 <div class="alert-success">
@@ -25,7 +25,7 @@
 
 @endif
 
-<!-- Error Message -->
+
 @if (session('error'))
 
 <div class="alert-error">
@@ -35,16 +35,16 @@
 @endif
 
 
-<!-- Class Management Card -->
+
 <div class="card">
 
-    <!-- Top Actions -->
+
     <div class="class-toolbar">
 
 
-        <!-- ========================================= -->
-        <!-- ADMIN ONLY: Create Class -->
-        <!-- ========================================= -->
+
+
+
 
         @if(auth()->user()->isAdmin())
 
@@ -56,13 +56,13 @@
         @endif
 
 
-        <!-- Search and Filter -->
+
         <form action="{{ route('classes.index') }}"
               method="GET"
               class="filter-form">
 
 
-            <!-- Search by Course Code -->
+
             <input type="text"
                    name="search"
                    class="filter-input"
@@ -70,7 +70,7 @@
                    value="{{ request('search') }}">
 
 
-            <!-- Filter by Section -->
+
             <select name="section"
                     class="filter-select">
 
@@ -96,14 +96,14 @@
             </select>
 
 
-            <!-- Search Button -->
+
             <button type="submit"
                     class="btn btn-primary">
                 Search
             </button>
 
 
-            <!-- Reset Button -->
+
             <a href="{{ route('classes.index') }}"
                class="btn btn-reset">
                 Reset
@@ -114,7 +114,7 @@
     </div>
 
 
-    <!-- Classes Table -->
+
     <table>
 
         <thead>
@@ -140,9 +140,9 @@
                 <th>Status</th>
 
 
-                <!-- ================================= -->
-                <!-- ADMIN ONLY: Actions Column -->
-                <!-- ================================= -->
+
+
+
 
                 @if(auth()->user()->isAdmin())
 
@@ -162,37 +162,37 @@
             <tr>
 
 
-                <!-- Number -->
+
                 <td>
                     {{ $loop->iteration }}
                 </td>
 
 
-                <!-- Course Code -->
+
                 <td>
                     {{ $class->course->course_code }}
                 </td>
 
 
-                <!-- Course Name -->
+
                 <td>
                     {{ $class->course->course_name }}
                 </td>
 
 
-                <!-- Section -->
+
                 <td>
                     {{ $class->section }}
                 </td>
 
 
-                <!-- Class Group -->
+
                 <td>
                     {{ $class->class_group }}
                 </td>
 
 
-                <!-- Duration -->
+
                 <td>
 
                     {{ $class->duration }}
@@ -202,13 +202,13 @@
                 </td>
 
 
-                <!-- Capacity -->
+
                 <td>
                     {{ $class->capacity }}
                 </td>
 
 
-                <!-- Lecturer -->
+
                 <td class="lecturer-cell">
 
                     @if ($class->lecturer)
@@ -236,7 +236,7 @@
                 </td>
 
 
-                <!-- Status -->
+
                 <td>
 
                     @if ($class->status == 'Active')
@@ -256,9 +256,9 @@
                 </td>
 
 
-                <!-- ================================= -->
-                <!-- ADMIN ONLY: Edit / Delete -->
-                <!-- ================================= -->
+
+
+
 
                 @if(auth()->user()->isAdmin())
 
@@ -267,7 +267,7 @@
                     <div class="table-actions">
 
 
-                        <!-- Edit -->
+
                         <a href="{{ route('classes.edit', $class->class_id) }}"
                            class="btn btn-edit">
 
@@ -276,7 +276,7 @@
                         </a>
 
 
-                        <!-- Delete -->
+
                         <form action="{{ route('classes.delete', $class->class_id) }}"
                               method="POST">
 
@@ -307,7 +307,7 @@
 
             @empty
 
-            <!-- No Classes Found -->
+
             <tr>
 
                 <td colspan="{{ auth()->user()->isAdmin() ? 10 : 9 }}"
@@ -333,7 +333,7 @@
 
     <div class="pagination-container">
 
-        {{-- Previous --}}
+
         @if ($classes->onFirstPage())
         <span class="pagination-disabled">
             Previous
@@ -346,7 +346,7 @@
         @endif
 
 
-        {{-- Page Numbers --}}
+
         @for ($page = 1; $page <= $classes->lastPage(); $page++)
 
         @if ($page == $classes->currentPage())
@@ -367,7 +367,7 @@
         @endfor
 
 
-        {{-- Next --}}
+
         @if ($classes->hasMorePages())
 
         <a href="{{ $classes->nextPageUrl() }}"

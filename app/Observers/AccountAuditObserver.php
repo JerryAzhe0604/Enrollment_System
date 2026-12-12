@@ -8,8 +8,8 @@ use App\Services\UserManagement;
 use SplObserver;
 use SplSubject;
 
-class AccountAuditObserver implements SplObserver
-{
+class AccountAuditObserver implements SplObserver {
+
     private const FIELDS = [
         'name',
         'email',
@@ -29,8 +29,7 @@ class AccountAuditObserver implements SplObserver
         'updateProfile' => 'profile.updated',
     ];
 
-    public function update(SplSubject $subject): void
-    {
+    public function update(SplSubject $subject): void {
         if (!$subject instanceof UserManagement) {
             throw new \InvalidArgumentException('Unsupported subject.');
         }
@@ -70,16 +69,15 @@ class AccountAuditObserver implements SplObserver
             'old_values' => $old,
             'new_values' => $new,
             'reason' => mb_substr(
-                trim($event['reason']),
-                0,
-                500,
+                    trim($event['reason']),
+                    0,
+                    500,
             ),
             'created_at' => now(),
         ]);
     }
 
-    private function snapshot(User $user): array
-    {
+    private function snapshot(User $user): array {
         return array_combine(self::FIELDS, array_map(fn($field) => $user->getAttribute($field), self::FIELDS));
     }
 }

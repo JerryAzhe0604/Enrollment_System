@@ -12,13 +12,11 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Course Management: viewing
 Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/courses', [CourseController::class, 'index'])
             ->name('courses.index');
 });
 
-// Course Management: administration
 Route::middleware([
     'auth',
     'prevent-back-history',
@@ -43,13 +41,11 @@ Route::middleware([
             ->name('courses.delete');
 });
 
-// Class Management: viewing
 Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/classes', [ClassController::class, 'index'])
             ->name('classes.index');
 });
 
-// Class Management: administration
 Route::middleware([
     'auth',
     'prevent-back-history',
@@ -73,18 +69,10 @@ Route::middleware([
             ->whereNumber('id')
             ->name('classes.delete');
 
-    Route::put('/classes/{id}/reactivate', [
-                ClassController::class,
-                'reactivate',
-            ])
-            ->whereNumber('id')
-            ->name('classes.reactivate');
-
     Route::get('/audit-logs', [AuditLogController::class, 'index'])
             ->name('audit-logs.index');
 });
 
-// Class Schedule Management: viewing
 Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/class-schedules', [
         ClassScheduleController::class,
@@ -97,7 +85,6 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     ])->name('class-schedules.timetable');
 });
 
-// Class Schedule Management: administration
 Route::middleware([
     'auth',
     'prevent-back-history',
@@ -135,12 +122,11 @@ Route::middleware([
             ->name('class-schedules.delete');
 });
 
-// User Management
 Route::get('/login', [UserController::class, 'loginForm'])
         ->name('login');
 
 Route::post('/login', [UserController::class, 'login'])
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:10,1,login:')
         ->name('login.store');
 
 Route::middleware('guest')->group(function () {
@@ -148,7 +134,7 @@ Route::middleware('guest')->group(function () {
             ->name('password.request');
 
     Route::post('/forgot-password', [UserController::class, 'sendReset'])
-            ->middleware('throttle:6,1')
+            ->middleware('throttle:6,1,forgot-password:')
             ->name('password.email');
 
     Route::get('/reset-password/{token}', [
@@ -157,7 +143,7 @@ Route::middleware('guest')->group(function () {
     ])->name('password.reset');
 
     Route::post('/reset-password', [UserController::class, 'resetPassword'])
-            ->middleware('throttle:6,1')
+            ->middleware('throttle:6,1,reset-password:')
             ->name('password.update');
 });
 
@@ -178,7 +164,7 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
                 UserController::class,
                 'changePassword',
             ])
-            ->middleware('throttle:6,1')
+            ->middleware('throttle:6,1,profile-password:')
             ->name('profile.password');
 
     Route::get('/account-history', [UserController::class, 'history'])
@@ -219,7 +205,6 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     });
 });
 
-// Student class enrollment
 Route::middleware([
     'auth',
     \App\Http\Middleware\LoadEnrollmentStudent::class,

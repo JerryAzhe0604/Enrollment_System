@@ -12,7 +12,7 @@
 
 <div class="card">
 
-    <!-- Validation Errors -->
+
     @if ($errors->any())
 
     <div class="alert-error">
@@ -35,7 +35,7 @@
         @csrf
 
 
-        <!-- Course -->
+
         <div class="form-group">
 
             <label for="course_id">
@@ -67,7 +67,7 @@
         </div>
 
 
-        <!-- Section -->
+
         <div class="form-group">
 
             <label for="section">
@@ -102,7 +102,7 @@
 
         </div>
 
-        <!-- Class Group -->
+
         <div class="form-group">
             <label for="class_group">Class Group</label>
 
@@ -118,7 +118,7 @@
         </div>
 
 
-        <!-- Duration -->
+
         <div class="form-group">
 
             <label>
@@ -138,7 +138,7 @@
         </div>
 
 
-        <!-- Capacity -->
+
         <div class="form-group">
 
             <label for="capacity">
@@ -157,7 +157,7 @@
         </div>
 
 
-        <!-- Lecturer ID -->
+
         <div class="form-group">
             <label for="lecturer_id">Lecturer</label>
 
@@ -183,7 +183,7 @@
         </div>
 
 
-        <!-- Status -->
+
         <div class="form-group">
 
             <label for="status">
@@ -210,7 +210,7 @@
         </div>
 
 
-        <!-- Buttons -->
+
         <div class="form-actions">
 
             <a href="{{ route('classes.index') }}"
@@ -230,7 +230,7 @@
 </div>
 
 
-<!-- Automatically show duration -->
+
 <script>
     const sectionSelect = document.getElementById('section');
     const durationInput = document.getElementById('duration');
@@ -241,7 +241,7 @@
 
         const section = sectionSelect.value;
 
-        // Duration + Group Preview
+
         if (section === 'Lecture') {
             durationInput.value = '2 Hours';
             groupInput.value = 'Automatically assigned';
@@ -256,7 +256,7 @@
             groupInput.value = 'Select a section first';
         }
 
-        // Capacity Rule
+
         if (section === 'Practical' || section === 'Tutorial') {
 
             capacityInput.max = 25;

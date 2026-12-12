@@ -1,6 +1,5 @@
 <?php
 
-
 return [
     'incoming_token' => env('USER_MANAGEMENT_API_TOKEN', ''),
     'classes' => [

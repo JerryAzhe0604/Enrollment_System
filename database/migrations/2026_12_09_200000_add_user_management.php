@@ -4,22 +4,21 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
-    public function up(): void
-    {
+return new class extends Migration {
+
+    public function up(): void {
         Schema::table('users', function (Blueprint $table) {
             $table->string('role', 30)
-                ->default('student')
-                ->index();
+                    ->default('student')
+                    ->index();
 
             $table->string('account_status', 20)
-                ->default('active')
-                ->index();
+                    ->default('active')
+                    ->index();
 
             $table->string('university_id', 40)
-                ->nullable()
-                ->unique();
+                    ->nullable()
+                    ->unique();
 
             $table->string('phone', 30)->nullable();
             $table->boolean('enrollment_eligible')->nullable();
@@ -32,14 +31,14 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('actor_id')
-                ->nullable()
-                ->constrained('users')
-                ->nullOnDelete();
+                    ->nullable()
+                    ->constrained('users')
+                    ->nullOnDelete();
 
             $table->foreignId('subject_user_id')
-                ->nullable()
-                ->constrained('users')
-                ->nullOnDelete();
+                    ->nullable()
+                    ->constrained('users')
+                    ->nullOnDelete();
 
             $table->string('actor_name', 100);
             $table->string('subject_name', 100);
@@ -51,8 +50,7 @@ return new class extends Migration
         });
     }
 
-    public function down(): void
-    {
+    public function down(): void {
         Schema::dropIfExists('account_change_logs');
 
         Schema::table('users', function (Blueprint $table) {

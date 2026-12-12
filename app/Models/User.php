@@ -10,21 +10,21 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
-    'name',
-    'email',
-    'password',
-    'phone',
-])]
-
+        'name',
+        'email',
+        'password',
+        'phone',
+            ])]
 #[Hidden([
-    'password',
-    'remember_token',
-    'auth_version',
-])]
+        'password',
+        'remember_token',
+        'auth_version',
+            ])]
+class User extends Authenticatable {
 
-class User extends Authenticatable
-{
-    use HasFactory, Notifiable;
+    use HasFactory,
+        Notifiable;
+
     public const ROLES = [
         'admin',
         'lecturer',
@@ -34,10 +34,10 @@ class User extends Authenticatable
         'active',
         'inactive',
     ];
+
     protected $attributes = ['account_status' => 'active'];
 
-    protected function casts(): array
-    {
+    protected function casts(): array {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
@@ -49,18 +49,15 @@ class User extends Authenticatable
         ];
     }
 
-    public function accountChanges()
-    {
+    public function accountChanges() {
         return $this->hasMany(AccountChangeLog::class, 'subject_user_id');
     }
 
-    public function administrativeChanges()
-    {
+    public function administrativeChanges() {
         return $this->hasMany(AccountChangeLog::class, 'actor_id');
     }
 
-    public function isAdmin(): bool
-    {
+    public function isAdmin(): bool {
         return $this->role === 'admin' && $this->account_status === 'active';
     }
 }

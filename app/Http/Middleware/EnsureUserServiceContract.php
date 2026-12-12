@@ -9,11 +9,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
-class EnsureUserServiceContract
-{
+class EnsureUserServiceContract {
 
-    public function handle(Request $request, Closure $next): Response
-    {
+    public function handle(Request $request, Closure $next): Response {
         if (!$request->is('api/users', 'api/users/*')) {
             return $next($request);
         }
@@ -55,9 +53,9 @@ class EnsureUserServiceContract
             $headers = $response->headers->all();
             unset($headers['content-type'], $headers['content-length'], $headers['etag']);
             $response = response()->json(
-                $body,
-                $httpStatus,
-                $headers,
+                    $body,
+                    $httpStatus,
+                    $headers,
             );
         }
         $response->headers->remove('Content-Length');

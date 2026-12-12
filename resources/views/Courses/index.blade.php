@@ -23,7 +23,7 @@
 </p>
 
 
-<!-- Success Message -->
+
 @if (session('success'))
 
 <div class="alert-success">
@@ -33,7 +33,7 @@
 @endif
 
 
-<!-- Error Message -->
+
 @if (session('error'))
 
 <div class="alert-error">
@@ -46,13 +46,13 @@
 <div class="card">
 
 
-    <!-- Top Actions -->
+
     <div class="class-toolbar">
 
 
-        <!-- ========================================= -->
-        <!-- ADMIN ONLY: Create Course -->
-        <!-- ========================================= -->
+
+
+
 
         @if(auth()->user()->isAdmin())
 
@@ -66,16 +66,16 @@
         @endif
 
 
-        <!-- ========================================= -->
-        <!-- Search and Filter -->
-        <!-- ========================================= -->
+
+
+
 
         <form action="{{ route('courses.index') }}"
               method="GET"
               class="filter-form">
 
 
-            <!-- Search -->
+
             <input type="text"
                    name="search"
                    class="filter-input"
@@ -83,7 +83,7 @@
                    value="{{ request('search') }}">
 
 
-            <!-- Course Type Filter -->
+
             <select name="course_type"
                     class="filter-select">
 
@@ -108,7 +108,7 @@
             </select>
 
 
-            <!-- Year Filter -->
+
             <select name="year"
                     class="filter-select">
 
@@ -140,7 +140,7 @@
             </select>
 
 
-            <!-- Semester Filter -->
+
             <select name="semester"
                     class="filter-select">
 
@@ -172,7 +172,7 @@
             </select>
 
 
-            <!-- Search Button -->
+
             <button type="submit"
                     class="btn btn-primary">
 
@@ -181,7 +181,7 @@
             </button>
 
 
-            <!-- Reset Button -->
+
             <a href="{{ route('courses.index') }}"
                class="btn btn-reset">
 
@@ -194,9 +194,9 @@
     </div>
 
 
-    <!-- ========================================= -->
-    <!-- Course Table -->
-    <!-- ========================================= -->
+
+
+
 
     <table>
 
@@ -219,7 +219,7 @@
                 <th>Semester</th>
 
 
-                <!-- ADMIN ONLY -->
+
                 @if(auth()->user()->isAdmin())
 
                 <th>Actions</th>
@@ -238,57 +238,57 @@
             <tr>
 
 
-                <!-- Number -->
+
                 <td>
                     {{ $loop->iteration }}
                 </td>
 
 
-                <!-- Course Code -->
+
                 <td>
                     {{ $course->course_code }}
                 </td>
 
 
-                <!-- Course Name -->
+
                 <td>
                     {{ $course->course_name }}
                 </td>
 
 
-                <!-- Course Type -->
+
                 <td>
                     {{ $course->course_type }}
                 </td>
 
 
-                <!-- Credit Hour -->
+
                 <td>
                     {{ $course->credit_hour }}
                 </td>
 
 
-                <!-- Year -->
+
                 <td>
                     {{ $course->year }}
                 </td>
 
 
-                <!-- Semester -->
+
                 <td>
                     {{ $course->semester }}
                 </td>
 
 
-                <!-- ================================= -->
-                <!-- ADMIN ONLY: Edit / Delete -->
-                <!-- ================================= -->
+
+
+
 
                 @if(auth()->user()->isAdmin())
 
                 <td>
 
-                    <!-- Edit -->
+
                     <a href="{{ route('courses.edit', $course->course_id) }}"
                        class="btn btn-edit">
 
@@ -297,7 +297,7 @@
                     </a>
 
 
-                    <!-- Delete -->
+
                     <form action="{{ route('courses.delete', $course->course_id) }}"
                           method="POST"
                           style="display: inline;">

@@ -6,9 +6,6 @@ use App\Services\UserManagement;
 use App\Models\User;
 use Illuminate\Http\Request;
 
-/**
- * Website controller for User Management.
- */
 class UserController extends Controller {
 
     public function __construct(private UserManagement $module) {
@@ -24,6 +21,12 @@ class UserController extends Controller {
 
     public function login(Request $request) {
         $this->module->login($request);
+
+        if ($request->user()->role === 'student') {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('enrollment.index');
+        }
 
         return redirect()->intended(route('dashboard'));
     }

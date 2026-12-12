@@ -9,8 +9,8 @@ use SplSubject;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
 
-class AccountAccessObserver implements SplObserver
-{
+class AccountAccessObserver implements SplObserver {
+
     private const ADMIN = [
         'accountForm',
         'accounts',
@@ -28,8 +28,7 @@ class AccountAccessObserver implements SplObserver
         'logout',
     ];
 
-    public function update(SplSubject $subject): void
-    {
+    public function update(SplSubject $subject): void {
         if (!$subject instanceof UserManagement) {
             throw new \InvalidArgumentException('Unsupported subject.');
         }
@@ -67,49 +66,49 @@ class AccountAccessObserver implements SplObserver
             return;
         }
         if (in_array(
-            $action,
-            [
-                'lecturerDirectory',
-                'userForService',
-            ],
-            true,
-        )) {
+                        $action,
+                        [
+                            'lecturerDirectory',
+                            'userForService',
+                        ],
+                        true,
+                )) {
             if (!$event['service_authorized']) {
                 throw new HttpResponseException(response()->json(['message' => 'Unauthenticated.'], 401));
             }
             return;
         }
         if (in_array(
-            $action,
-            [
-                'login',
-                'sendPasswordReset',
-                'resetPassword',
-            ],
-            true,
-        )) {
+                        $action,
+                        [
+                            'login',
+                            'sendPasswordReset',
+                            'resetPassword',
+                        ],
+                        true,
+                )) {
             return;
         }
         $actor = $event['actor'] instanceof User ? $event['actor']->fresh() : null;
         abort_unless($actor && $actor->account_status === 'active' && in_array(
-            $actor->role,
-            User::ROLES,
-            true,
-        ), 403);
+                        $actor->role,
+                        User::ROLES,
+                        true,
+                ), 403);
         $subject->updateEvent(['actor' => $actor]);
         if (in_array(
-            $action,
-            self::ADMIN,
-            true,
-        )) {
+                        $action,
+                        self::ADMIN,
+                        true,
+                )) {
             abort_unless($actor->isAdmin(), 403);
             return;
         }
         if (in_array(
-            $action,
-            self::SELF,
-            true,
-        )) {
+                        $action,
+                        self::SELF,
+                        true,
+                )) {
             return;
         }
         abort(403, 'Unsupported module operation.');

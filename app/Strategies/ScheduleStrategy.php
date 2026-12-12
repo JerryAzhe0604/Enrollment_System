@@ -2,7 +2,7 @@
 
 namespace App\Strategies;
 
-interface ScheduleStrategy
-{
+interface ScheduleStrategy {
+
     public function getDuration(): int;
 }

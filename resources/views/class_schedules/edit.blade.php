@@ -34,7 +34,7 @@
         @method('PUT')
 
 
-        {{-- Class --}}
+
         <div class="form-group">
 
             <label for="class_id">Class</label>
@@ -65,7 +65,7 @@
         </div>
 
 
-        {{-- Start Date --}}
+
         <div class="form-group">
 
             <label for="start_date">
@@ -82,7 +82,7 @@
         </div>
 
 
-        {{-- Day --}}
+
         <div class="form-group">
 
             <label for="display_day">
@@ -97,7 +97,7 @@
         </div>
 
 
-        {{-- Semester Duration --}}
+
         <div class="form-group">
 
             <label>
@@ -112,7 +112,7 @@
         </div>
 
 
-        {{-- Week 13 End Date --}}
+
         <div class="form-group">
 
             <label for="end_date">
@@ -127,7 +127,7 @@
         </div>
 
 
-        {{-- Start Time --}}
+
         <div class="form-group">
 
             <label for="start_time">
@@ -144,7 +144,7 @@
         </div>
 
 
-        {{-- Class Duration --}}
+
         <div class="form-group">
 
             <label for="duration">
@@ -159,7 +159,7 @@
         </div>
 
 
-        {{-- End Time --}}
+
         <div class="form-group">
 
             <label for="end_time">
@@ -174,7 +174,7 @@
         </div>
 
 
-        {{-- Classroom --}}
+
         <div class="form-group">
 
             <label for="classroom">
@@ -192,7 +192,7 @@
         </div>
 
 
-        {{-- Status --}}
+
         <div class="form-group">
 
             <label for="status">
@@ -223,7 +223,7 @@
         </div>
 
 
-        {{-- Buttons --}}
+
         <div class="form-actions">
 
             <a href="{{ route('class-schedules.index') }}"
@@ -267,11 +267,11 @@
             document.getElementById('end_time');
 
 
-    /*
-     |--------------------------------------------------------------------------
-     | Update start date information
-     |--------------------------------------------------------------------------
-     */
+
+
+
+
+
 
     function updateDateDetails() {
 
@@ -308,10 +308,10 @@
                 days[startDate.getDay()];
 
 
-        /*
-         * Week 1 = Start Date
-         * Week 13 = Start Date + 12 weeks
-         */
+
+
+
+
 
         const endDate =
                 new Date(startDate);
@@ -329,11 +329,11 @@
     }
 
 
-    /*
-     |--------------------------------------------------------------------------
-     | Update duration and end time
-     |--------------------------------------------------------------------------
-     */
+
+
+
+
+
 
     function updateScheduleDetails() {
 
@@ -439,11 +439,11 @@
     }
 
 
-    /*
-     |--------------------------------------------------------------------------
-     | Event listeners
-     |--------------------------------------------------------------------------
-     */
+
+
+
+
+
 
     startDateInput.addEventListener(
             'change',
@@ -463,11 +463,11 @@
             );
 
 
-    /*
-     |--------------------------------------------------------------------------
-     | Calculate existing values when page loads
-     |--------------------------------------------------------------------------
-     */
+
+
+
+
+
 
     updateDateDetails();
 

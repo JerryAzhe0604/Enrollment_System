@@ -8,7 +8,6 @@ use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-// Command Pattern
 use App\Commands\CreateClassCommand;
 use App\Commands\UpdateClassCommand;
 use App\Commands\DeleteClassCommand;
@@ -16,12 +15,10 @@ use Illuminate\Http\Client\ConnectionException;
 
 class ClassController extends Controller {
 
-    // READ - Display all classes
     public function index(Request $request) {
-        // Load course information together with class
+
         $query = ClassModel::with(['course', 'lecturer']);
 
-        // Search by Course Code
         if ($request->filled('search')) {
             $search = $request->input('search');
 
@@ -30,7 +27,7 @@ class ClassController extends Controller {
             });
         }
 
-        // Filter by Section
+
         if ($request->filled('section')) {
             $query->where('section', $request->input('section'));
         }
@@ -43,17 +40,14 @@ class ClassController extends Controller {
         return view('classes.index', compact('classes'));
     }
 
-    // Show create class form
     public function create() {
         $courses = CourseModel::orderBy('course_code')->get();
 
-        // Consume User Management Web Service
         $lecturers = $this->getLecturersFromUserService();
 
         return view('classes.create', compact('courses', 'lecturers'));
     }
 
-    // CREATE
     public function store(Request $request) {
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,course_id',
@@ -63,7 +57,6 @@ class ClassController extends Controller {
             'status' => 'required'
         ]);
 
-        // Capacity rule
         if (
                 in_array($validated['section'], ['Practical', 'Tutorial']) &&
                 $validated['capacity'] > 25
@@ -75,14 +68,13 @@ class ClassController extends Controller {
             ]);
         }
 
-        // Determine group prefix
+
         $prefix = match ($validated['section']) {
             'Lecture' => 'L',
             'Practical' => 'P',
             'Tutorial' => 'T',
         };
 
-        // Get existing groups for this course + section
         $existingGroups = ClassModel::where(
                         'course_id',
                         $validated['course_id']
@@ -91,22 +83,18 @@ class ClassController extends Controller {
                 ->pluck('class_group')
                 ->toArray();
 
-        // Find the lowest available group number
         $groupNumber = 1;
 
         while (in_array($prefix . $groupNumber, $existingGroups)) {
             $groupNumber++;
         }
 
-        // Example: L1, P2, T3
+
         $validated['class_group'] = $prefix . $groupNumber;
 
-        // Command Pattern
-// Command Pattern
         $command = new CreateClassCommand($validated);
         $command->execute();
 
-// Audit Log
         $course = CourseModel::find($validated['course_id']);
 
         AuditLog::create([
@@ -127,13 +115,11 @@ class ClassController extends Controller {
                         ->with('success', 'Class created successfully.');
     }
 
-    // Show edit class form
     public function edit($id) {
         $class = ClassModel::findOrFail($id);
 
         $courses = CourseModel::orderBy('course_code')->get();
 
-        // Consume User Management Web Service
         $lecturers = $this->getLecturersFromUserService();
 
         return view('classes.edit', compact(
@@ -143,12 +129,10 @@ class ClassController extends Controller {
                 ));
     }
 
-    // UPDATE
     public function update(Request $request, $id) {
-        // Get the current class before updating
+
         $class = ClassModel::findOrFail($id);
 
-        // Validate input
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,course_id',
             'section' => 'required|in:Lecture,Practical,Tutorial',
@@ -157,8 +141,6 @@ class ClassController extends Controller {
             'status' => 'required'
         ]);
 
-        // Capacity rule:
-        // Practical and Tutorial cannot have more than 25 students
         if (
                 in_array($validated['section'], ['Practical', 'Tutorial']) &&
                 $validated['capacity'] > 25
@@ -170,8 +152,8 @@ class ClassController extends Controller {
             ]);
         }
 
-        // Dependency Validation:
-        // A class cannot be cancelled if a class schedule already exists.
+
+
         if (
                 $class->status !== 'Cancelled' &&
                 $validated['status'] === 'Cancelled' &&
@@ -185,23 +167,22 @@ class ClassController extends Controller {
             ]);
         }
 
-        /*
-         * Regenerate the class group only when:
-         * 1. Course changes, OR
-         * 2. Section changes
-         */
+
+
+
+
+
         if (
                 $class->section !== $validated['section'] ||
                 $class->course_id != $validated['course_id']
         ) {
-            // Determine group prefix
+
             $prefix = match ($validated['section']) {
                 'Lecture' => 'L',
                 'Practical' => 'P',
                 'Tutorial' => 'T',
             };
 
-            // Get existing groups from the new Course + Section
             $existingGroups = ClassModel::where(
                             'course_id',
                             $validated['course_id']
@@ -211,18 +192,17 @@ class ClassController extends Controller {
                     ->pluck('class_group')
                     ->toArray();
 
-            // Find the lowest available group number
             $groupNumber = 1;
 
             while (in_array($prefix . $groupNumber, $existingGroups)) {
                 $groupNumber++;
             }
 
-            // Example: L1, P2, T3
+
             $validated['class_group'] = $prefix . $groupNumber;
         }
 
-        // Command Pattern
+
         $command = new UpdateClassCommand($id, $validated);
         $command->execute();
 
@@ -231,13 +211,9 @@ class ClassController extends Controller {
                         ->with('success', 'Class updated successfully.');
     }
 
-    // DELETE
-// DELETE
     public function delete($id) {
         $class = ClassModel::findOrFail($id);
 
-        // Dependency Validation:
-        // A class cannot be deleted if a class schedule already exists.
         if ($class->schedules()->exists()) {
             return redirect()
                             ->route('classes.index')
@@ -247,7 +223,7 @@ class ClassController extends Controller {
                             );
         }
 
-        // Command Pattern
+
         $command = new DeleteClassCommand($id);
         $command->execute();
 
@@ -259,7 +235,6 @@ class ClassController extends Controller {
                         );
     }
 
-    // Get active lecturers from User Management Web Service
     private function getLecturersFromUserService() {
         $requestId = (string) Str::uuid();
 

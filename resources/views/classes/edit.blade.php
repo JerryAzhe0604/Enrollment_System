@@ -13,7 +13,7 @@
 
 <div class="card">
 
-    <!-- Validation Errors -->
+
     @if ($errors->any())
 
     <div class="alert-error">
@@ -38,7 +38,7 @@
         @method('PUT')
 
 
-        <!-- Course -->
+
         <div class="form-group">
 
             <label for="course_id">
@@ -70,7 +70,7 @@
         </div>
 
 
-        <!-- Section -->
+
         <div class="form-group">
 
             <label for="section">
@@ -115,7 +115,7 @@
         </div>
 
 
-        <!-- Duration -->
+
         <div class="form-group">
 
             <label for="duration">
@@ -134,7 +134,7 @@
         </div>
 
 
-        <!-- Capacity -->
+
         <div class="form-group">
 
             <label for="capacity">
@@ -152,7 +152,7 @@
         </div>
 
 
-        <!-- Lecturer ID -->
+
         <div class="form-group">
             <label for="lecturer_id">Lecturer</label>
 
@@ -178,7 +178,7 @@
         </div>
 
 
-        <!-- Status -->
+
         <div class="form-group">
 
             <label for="status">
@@ -205,7 +205,7 @@
         </div>
 
 
-        <!-- Buttons -->
+
         <div class="form-actions">
 
             <a href="{{ route('classes.index') }}"
@@ -225,7 +225,7 @@
 </div>
 
 
-<!-- Automatically show duration -->
+
 <script>
 
     const sectionSelect = document.getElementById('section');
@@ -246,7 +246,7 @@
 
     sectionSelect.addEventListener('change', updateDuration);
 
-    // Show existing class duration when page loads
+
     updateDuration();
 
 </script>

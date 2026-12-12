@@ -13,7 +13,6 @@ return new class extends Migration {
 
             $table->unsignedInteger('class_id');
 
-            // First date of the 13-week class schedule
             $table->date('start_date');
 
             $table->string('day', 15);

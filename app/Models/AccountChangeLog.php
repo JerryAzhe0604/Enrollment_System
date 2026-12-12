@@ -4,13 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class AccountChangeLog extends Model
-{
+class AccountChangeLog extends Model {
+
     public $timestamps = false;
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
+    protected function casts(): array {
         return [
             'old_values' => 'array',
             'new_values' => 'array',
@@ -18,17 +17,15 @@ class AccountChangeLog extends Model
         ];
     }
 
-    public function actor()
-    {
+    public function actor() {
         return $this->belongsTo(User::class, 'actor_id');
     }
 
-    public function subject()
-    {
+    public function subject() {
         return $this->belongsTo(User::class, 'subject_user_id');
     }
-    protected static function booted(): void
-    {
+
+    protected static function booted(): void {
         static::updating(fn() => throw new \LogicException('Account history is append-only.'));
         static::deleting(fn() => throw new \LogicException('Account history cannot be deleted through the application.'));
     }

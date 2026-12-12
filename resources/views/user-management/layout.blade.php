@@ -3,9 +3,9 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>
-            @yield('title', 'User Management') - TARUMT
-        </title>
+
+        <title>@yield('title', 'User Management') - TARUMT</title>
+
         <style>
             * {
                 box-sizing: border-box;
@@ -88,7 +88,8 @@
 
             .grid {
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+                grid-template-columns:
+                    repeat(auto-fit, minmax(min(100%, 240px), 1fr));
                 gap: 18px;
             }
 
@@ -191,7 +192,8 @@
                 cursor: pointer;
             }
 
-            .secondary {
+            .secondary,
+            .btn-secondary {
                 background: #64748b;
             }
 
@@ -213,7 +215,10 @@
 
             .filter-form {
                 display: grid;
-                grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(130px, 1fr)) auto;
+                grid-template-columns:
+                    minmax(200px, 2fr)
+                    repeat(2, minmax(130px, 1fr))
+                    auto;
                 align-items: end;
                 gap: 14px;
                 margin: 22px 0;
@@ -238,14 +243,17 @@
 
             .success,
             .warning,
-            .errors {
+            .errors,
+            .alert-success,
+            .alert-error {
                 margin: 16px 0;
                 padding: 14px 18px;
                 border-radius: 5px;
                 overflow-wrap: anywhere;
             }
 
-            .success {
+            .success,
+            .alert-success {
                 background: #d4edda;
             }
 
@@ -253,7 +261,8 @@
                 background: #fff2cd;
             }
 
-            .errors {
+            .errors,
+            .alert-error {
                 background: #f8d7da;
             }
 
@@ -315,7 +324,8 @@
 
             dl {
                 display: grid;
-                grid-template-columns: minmax(130px, 200px) minmax(0, 1fr);
+                grid-template-columns:
+                    minmax(130px, 200px) minmax(0, 1fr);
                 gap: 12px;
             }
 
@@ -426,67 +436,103 @@
                 }
             }
         </style>
+
+        <link
+            rel="stylesheet"
+            href="{{ asset('css/timetable.css') }}"
+            >
+
+        @stack('styles')
     </head>
+
     <body>
         <header>
-            <h1>
-                TARUMT Class Enrollment System
-            </h1>
+            <h1>TARUMT Class Enrollment System</h1>
+
             <div>
-                User Management
+                {{ auth()->user()?->role === 'student'
+                ? 'Student Portal'
+                : 'User Management' }}
             </div>
         </header>
+
         @auth
-            <nav>
-                <span class="muted">
-                    {{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role) }})
-                </span>
-                <a href="{{ route('profile.edit') }}">
-                    My profile
-                </a>
-                @if(auth()->user()?->isAdmin())
-                    <a href="{{ route('users.index') }}">
-                        Manage users
-                    </a>
-                    <a href="{{ route('history.index') }}">
-                        Change history
-                    </a>
-                @endif
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="secondary">
-                        Log out
-                    </button>
-                </form>
-            </nav>
+        <nav>
+            <span class="muted">
+                {{ auth()->user()->name }}
+                ({{ ucfirst(auth()->user()->role) }})
+            </span>
+
+            @if (auth()->user()->role === 'student')
+            <a href="{{ route('enrollment.index') }}">
+                Enrollment
+            </a>
+            @endif
+
+            @if (in_array(auth()->user()->role, ['admin', 'lecturer'], true))
+            <a href="{{ route('dashboard') }}">
+                Dashboard
+            </a>
+            @endif
+
+            <a href="{{ route('profile.edit') }}">
+                My Profile
+            </a>
+
+            @if (auth()->user()->isAdmin())
+            <a href="{{ route('users.index') }}">
+                Manage users
+            </a>
+
+            <a href="{{ route('history.index') }}">
+                Change history
+            </a>
+            @endif
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+
+                <button type="submit" class="secondary">
+                    Log Out
+                </button>
+            </form>
+        </nav>
         @endauth
+
         <main>
-            @if(session('status'))
-                <div class="success" role="status">
-                    {{ session('status') }}
-                </div>
+            @if (session('status'))
+            <div class="success" role="status">
+                {{ session('status') }}
+            </div>
             @endif
-            @if(session('warning'))
-                <div class="warning" role="alert">
-                    {{ session('warning') }}
-                </div>
+
+            @if (session('warning'))
+            <div class="warning" role="alert">
+                {{ session('warning') }}
+            </div>
             @endif
-            @if($errors->any())
-                <div class="errors" role="alert">
-                    <strong>
-                        Please correct the following:
-                    </strong>
-                    <ul>
-                        @foreach($errors->all() as $error)
-                            <li>
-                                {{ $error }}
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
+
+            @if (
+            $errors->any()
+            && !request()->routeIs(
+            'enrollment.timeslots',
+            'enrollment.review'
+            )
+            )
+            <div class="errors" role="alert">
+                <strong>Please correct the following:</strong>
+
+                <ul>
+                    @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
             @endif
+
             @yield('content')
         </main>
+
         <script>
             (() => {
                 const controls = [];
@@ -494,6 +540,7 @@
 
                 function makeEyeIcon() {
                     const icon = document.createElementNS(svgNamespace, 'svg');
+
                     icon.setAttribute('viewBox', '0 0 24 24');
                     icon.setAttribute('fill', 'none');
                     icon.setAttribute('stroke', 'currentColor');
@@ -504,66 +551,102 @@
                     icon.setAttribute('focusable', 'false');
 
                     const outline = document.createElementNS(svgNamespace, 'path');
-                    outline.setAttribute('d', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z');
+
+                    outline.setAttribute(
+                            'd',
+                            'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z'
+                            );
 
                     const pupil = document.createElementNS(svgNamespace, 'circle');
+
                     pupil.setAttribute('cx', '12');
                     pupil.setAttribute('cy', '12');
                     pupil.setAttribute('r', '3');
 
                     const slash = document.createElementNS(svgNamespace, 'path');
+
                     slash.setAttribute('d', 'M4 4l16 16');
                     slash.style.display = 'none';
 
                     icon.append(outline, pupil, slash);
-                    return { icon, slash };
+
+                    return {icon, slash};
                 }
 
-                document.querySelectorAll('input[type="password"]').forEach((input, index) => {
-                    if (!input.id) {
-                        input.id = `password-field-${index + 1}`;
-                    }
+                document.querySelectorAll('input[type="password"]')
+                        .forEach((input, index) => {
+                            if (!input.id) {
+                                input.id = 'password-field-' + (index + 1);
+                            }
 
-                    const label = input.labels?.[0]?.textContent.trim().replace(/\s+/g, ' ') || 'password';
-                    const wrapper = document.createElement('div');
-                    wrapper.className = 'password-control';
-                    input.before(wrapper);
-                    wrapper.append(input);
+                            const label =
+                                    input.labels?.[0]?.textContent
+                                    .trim()
+                                    .replace(/\s+/g, ' ')
+                                    || 'password';
 
-                    const button = document.createElement('button');
-                    button.type = 'button';
-                    button.className = 'password-toggle';
-                    button.setAttribute('aria-controls', input.id);
+                            const wrapper = document.createElement('div');
 
-                    const { icon, slash } = makeEyeIcon();
-                    button.append(icon);
-                    wrapper.append(button);
+                            wrapper.className = 'password-control';
+                            input.before(wrapper);
+                            wrapper.append(input);
 
-                    function setVisibility(visible) {
-                        input.type = visible ? 'text' : 'password';
-                        button.setAttribute('aria-pressed', String(visible));
-                        button.setAttribute('aria-label', `${visible ? 'Hide' : 'Show'} ${label}`);
-                        button.title = `${visible ? 'Hide' : 'Show'} password`;
-                        slash.style.display = visible ? '' : 'none';
-                    }
+                            const button = document.createElement('button');
 
-                    setVisibility(false);
-                    button.addEventListener('click', () => setVisibility(input.type === 'password'));
-                    controls.push(() => setVisibility(false));
+                            button.type = 'button';
+                            button.className = 'password-toggle';
+                            button.setAttribute('aria-controls', input.id);
+
+                            const {icon, slash} = makeEyeIcon();
+
+                            button.append(icon);
+                            wrapper.append(button);
+
+                            function setVisibility(visible) {
+                                input.type = visible ? 'text' : 'password';
+
+                                button.setAttribute(
+                                        'aria-pressed',
+                                        String(visible)
+                                        );
+
+                                button.setAttribute(
+                                        'aria-label',
+                                        (visible ? 'Hide ' : 'Show ') + label
+                                        );
+
+                                button.title =
+                                        (visible ? 'Hide' : 'Show') + ' password';
+
+                                slash.style.display = visible ? '' : 'none';
+                            }
+
+                            setVisibility(false);
+
+                            button.addEventListener('click', () => {
+                                setVisibility(input.type === 'password');
+                            });
+
+                            controls.push(() => setVisibility(false));
+                        });
+
+                const hidePasswords = () => {
+                    controls.forEach(hide => hide());
+                };
+
+                document.querySelectorAll('form').forEach(form => {
+                    form.addEventListener('submit', hidePasswords);
                 });
 
-                document.querySelectorAll('form').forEach((form) => {
-                    form.addEventListener('submit', () => controls.forEach((hide) => hide()));
-                });
+                window.addEventListener('pageshow', event => {
+                    hidePasswords();
 
-                window.addEventListener('pageshow', (event) => {
-                    controls.forEach((hide) => hide());
                     if (event.persisted) {
                         window.location.reload();
                     }
                 });
 
-                window.addEventListener('pagehide', () => controls.forEach((hide) => hide()));
+                window.addEventListener('pagehide', hidePasswords);
             })();
         </script>
     </body>

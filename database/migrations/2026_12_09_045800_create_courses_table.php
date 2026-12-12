@@ -19,10 +19,8 @@ return new class extends Migration {
 
             $table->integer('credit_hour');
 
-            // Study Year: Y1, Y2, Y3
             $table->string('year', 2);
 
-            // Semester: S1, S2, S3
             $table->string('semester', 2);
         });
     }

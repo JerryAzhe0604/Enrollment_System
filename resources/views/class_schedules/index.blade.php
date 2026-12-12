@@ -11,7 +11,7 @@
 
     <div>
 
-        {{-- Admin --}}
+
         @if(auth()->user()->role === 'admin')
 
         <a href="{{ route('class-schedules.create') }}"
@@ -22,7 +22,7 @@
         @endif
 
 
-        {{-- Lecturer --}}
+
         @if(auth()->user()->role === 'lecturer')
 
         <a href="{{ route('class-schedules.timetable') }}"
@@ -54,7 +54,7 @@
 
 @endif
 
-{{-- Admin Only: Search Schedule by Lecturer --}}
+
 @if(auth()->user()->isAdmin())
 
 <div class="card" style="margin-bottom: 20px;">
@@ -63,20 +63,20 @@
           method="GET"
           style="display: flex; gap: 10px; align-items: center;">
 
-        {{-- Search Lecturer Name --}}
+
         <input type="text"
                name="lecturer"
                class="filter-input"
                placeholder="Search lecturer name..."
                value="{{ request('lecturer') }}">
 
-        {{-- Search Button --}}
+
         <button type="submit"
                 class="btn btn-primary">
             Search
         </button>
 
-        {{-- Reset Button --}}
+
         <a href="{{ route('class-schedules.index') }}"
            class="btn btn-reset">
             Reset
@@ -134,21 +134,21 @@
 
             @php
 
-            /*
-            |--------------------------------------------------------------------------
-            | Get class section
-            |--------------------------------------------------------------------------
-            */
+
+
+
+
+
 
             $section =
             $schedule->classInfo->section;
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | Determine class duration
-            |--------------------------------------------------------------------------
-            */
+
+
+
+
+
 
             $duration = match ($section) {
 
@@ -163,11 +163,11 @@
             };
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | Calculate start and end time
-            |--------------------------------------------------------------------------
-            */
+
+
+
+
+
 
             $startTime =
             \Carbon\Carbon::parse(
@@ -181,15 +181,15 @@
             ->addHours($duration);
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | Calculate 13-week schedule dates
-            |--------------------------------------------------------------------------
-            |
-            | Week 1  = Start Date
-            | Week 13 = Start Date + 12 weeks
-            |
-            */
+
+
+
+
+
+
+
+
+
 
             $scheduleStartDate =
             \Carbon\Carbon::parse(
@@ -207,37 +207,37 @@
 
             <tr>
 
-                {{-- No. --}}
+
                 <td>
                     {{ $loop->iteration }}
                 </td>
 
 
-                {{-- Course Code --}}
+
                 <td>
                     {{ $schedule->classInfo->course->course_code }}
                 </td>
 
 
-                {{-- Course Name --}}
+
                 <td>
                     {{ $schedule->classInfo->course->course_name }}
                 </td>
 
 
-                {{-- Section --}}
+
                 <td>
                     {{ $schedule->classInfo->section }}
                 </td>
 
 
-                {{-- Group --}}
+
                 <td>
                     {{ $schedule->classInfo->class_group }}
                 </td>
 
 
-                {{-- Lecturer --}}
+
                 <td>
 
                     @if ($schedule->classInfo->lecturer)
@@ -261,7 +261,7 @@
                 </td>
 
 
-                {{-- Start Date --}}
+
                 <td>
 
                     {{ $scheduleStartDate->format('d/m/Y') }}
@@ -269,7 +269,7 @@
                 </td>
 
 
-                {{-- Day --}}
+
                 <td>
 
                     {{ $schedule->day }}
@@ -277,7 +277,7 @@
                 </td>
 
 
-                {{-- Week 13 End Date --}}
+
                 <td>
 
                     {{ $scheduleEndDate->format('d/m/Y') }}
@@ -285,7 +285,7 @@
                 </td>
 
 
-                {{-- Start Time - End Time --}}
+
                 <td>
 
                     {{ $startTime->format('g:i A') }}
@@ -297,7 +297,7 @@
                 </td>
 
 
-                {{-- Classroom --}}
+
                 <td>
 
                     {{ $schedule->classroom }}
@@ -305,7 +305,7 @@
                 </td>
 
 
-                {{-- Status --}}
+
                 <td>
 
                     {{ $schedule->status }}
@@ -313,7 +313,7 @@
                 </td>
 
 
-                {{-- Actions --}}
+
                 <td>
 
                     @if(auth()->user()->isAdmin())
@@ -376,12 +376,12 @@
 
     </table>
 
-    {{-- Pagination --}}
+
     @if ($schedules->hasPages())
 
     <div class="pagination-container">
 
-        {{-- Previous --}}
+
         @if ($schedules->onFirstPage())
 
         <span class="pagination-disabled">
@@ -398,7 +398,7 @@
         @endif
 
 
-        {{-- Page Numbers --}}
+
         @for ($page = 1; $page <= $schedules->lastPage(); $page++)
 
         @if ($page == $schedules->currentPage())
@@ -419,7 +419,7 @@
         @endfor
 
 
-        {{-- Next --}}
+
         @if ($schedules->hasMorePages())
 
         <a href="{{ $schedules->nextPageUrl() }}"

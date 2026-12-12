@@ -36,7 +36,7 @@
         @method('PUT')
 
 
-        <!-- Course Code -->
+
         <div class="form-group">
 
             <label for="course_code">
@@ -54,7 +54,7 @@
         </div>
 
 
-        <!-- Course Name -->
+
         <div class="form-group">
 
             <label for="course_name">
@@ -72,7 +72,7 @@
         </div>
 
 
-        <!-- Course Type -->
+
         <div class="form-group">
 
             <label for="course_type">
@@ -99,7 +99,7 @@
         </div>
 
 
-        <!-- Credit Hour -->
+
         <div class="form-group">
 
             <label for="credit_hour">
@@ -117,7 +117,7 @@
         </div>
 
 
-        <!-- Year -->
+
         <div class="form-group">
 
             <label for="year">
@@ -149,7 +149,7 @@
         </div>
 
 
-        <!-- Semester -->
+
         <div class="form-group">
 
             <label for="semester">
@@ -181,7 +181,7 @@
         </div>
 
 
-        <!-- Buttons -->
+
         <div class="form-actions">
 
             <a href="{{ route('courses.index') }}"

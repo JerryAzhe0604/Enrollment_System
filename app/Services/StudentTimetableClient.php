@@ -9,10 +9,9 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
-class StudentTimetableClient
-{
-    public function forStudent(User $actor, User $student, array $enrollments): array
-    {
+class StudentTimetableClient {
+
+    public function forStudent(User $actor, User $student, array $enrollments): array {
         abort_unless($actor->isAdmin(), 403);
         abort_unless($student->role === 'student', 422);
 
@@ -21,17 +20,17 @@ class StudentTimetableClient
         }
 
         $confirmed = array_values(array_filter(
-            $enrollments['records'],
-            fn(array $row) => strtolower($row['status']) === 'confirmed'
-        ));
+                        $enrollments['records'],
+                        fn(array $row) => strtolower($row['status']) === 'confirmed'
+                ));
 
         if (!$confirmed) {
             return $this->result(
-                'available',
-                'No confirmed enrollments were returned by the service.',
-                [],
-                $enrollments['partial'] ?? false
-            );
+                            'available',
+                            'No confirmed enrollments were returned by the service.',
+                            [],
+                            $enrollments['partial'] ?? false
+                    );
         }
 
         $settings = config('user_management_services.schedules', []);
@@ -40,15 +39,7 @@ class StudentTimetableClient
         $parts = parse_url($base);
 
         if (
-            !filter_var($base, FILTER_VALIDATE_URL)
-            || !$parts
-            || !in_array($parts['scheme'] ?? '', ['http', 'https'], true)
-            || empty($parts['host'])
-            || isset($parts['user'])
-            || isset($parts['pass'])
-            || isset($parts['query'])
-            || isset($parts['fragment'])
-            || strlen($token) < 32
+                !filter_var($base, FILTER_VALIDATE_URL) || !$parts || !in_array($parts['scheme'] ?? '', ['http', 'https'], true) || empty($parts['host']) || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment']) || strlen($token) < 32
         ) {
             return $this->result('not_configured', 'Configure the Class Schedule service URL and token to display timetable times and classrooms.');
         }
@@ -57,15 +48,15 @@ class StudentTimetableClient
 
         try {
             $response = Http::acceptJson()
-                ->withToken($token)
-                ->withHeaders(['X-Request-ID' => $requestID])
-                ->connectTimeout(2)
-                ->timeout(4)
-                ->withOptions(['allow_redirects' => false])
-                ->get($base . '/api/class-schedules', [
-                    'status' => 'Active',
-                    'requestID' => $requestID,
-                ]);
+                    ->withToken($token)
+                    ->withHeaders(['X-Request-ID' => $requestID])
+                    ->connectTimeout(2)
+                    ->timeout(4)
+                    ->withOptions(['allow_redirects' => false])
+                    ->get($base . '/api/class-schedules', [
+                        'status' => 'Active',
+                        'requestID' => $requestID,
+            ]);
 
             if (!$response->successful() || strlen($response->body()) > 2097152) {
                 return $this->unavailable();
@@ -88,7 +79,7 @@ class StudentTimetableClient
                     return $this->unavailable();
                 }
             } else {
-                // The current Class Schedule provider returns correlation in its response header.
+
                 if (strtolower((string) $response->header('X-Request-ID')) !== strtolower($requestID)) {
                     return $this->unavailable();
                 }
@@ -179,11 +170,9 @@ class StudentTimetableClient
                         'study_year' => $enrollment['study_year'],
                         'semester' => $enrollment['semester'],
                         'day' => $schedule['day'] ?? 'Not available',
-                        'start_time' => isset($schedule['start_time'])
-                            ? Carbon::parse($schedule['start_time'])->format('g:i A') : '—',
+                        'start_time' => isset($schedule['start_time']) ? Carbon::parse($schedule['start_time'])->format('g:i A') : '—',
                         'sort_time' => $schedule['start_time'] ?? '99:99',
-                        'start_date' => !empty($schedule['start_date'])
-                            ? Carbon::parse($schedule['start_date'])->format('d M Y') : '—',
+                        'start_date' => !empty($schedule['start_date']) ? Carbon::parse($schedule['start_date'])->format('d M Y') : '—',
                         'lecturer_name' => $schedule['lecturer_name'] ?? '—',
                         'classroom' => $schedule['classroom'] ?? '—',
                     ];
@@ -192,28 +181,25 @@ class StudentTimetableClient
 
             $days = array_flip(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
             usort($rows, fn(array $a, array $b) =>
-                [-$a['study_year'], -$a['semester'], $days[$a['day']] ?? 7, $a['sort_time'], $a['class_id']]
-                <=> [-$b['study_year'], -$b['semester'], $days[$b['day']] ?? 7, $b['sort_time'], $b['class_id']]
+                    [-$a['study_year'], -$a['semester'], $days[$a['day']] ?? 7, $a['sort_time'], $a['class_id']] <=> [-$b['study_year'], -$b['semester'], $days[$b['day']] ?? 7, $b['sort_time'], $b['class_id']]
             );
 
             return $this->result(
-                'available',
-                $missing ? 'Some enrolled classes have no active schedule available.' : 'Student timetable retrieved.',
-                $rows,
-                $missing > 0 || ($enrollments['partial'] ?? false)
-            ) + ['requestID' => $requestID, 'enrollment_requestID' => $enrollments['requestID'] ?? null];
-        } catch (ConnectionException|\JsonException $exception) {
+                            'available',
+                            $missing ? 'Some enrolled classes have no active schedule available.' : 'Student timetable retrieved.',
+                            $rows,
+                            $missing > 0 || ($enrollments['partial'] ?? false)
+                    ) + ['requestID' => $requestID, 'enrollment_requestID' => $enrollments['requestID'] ?? null];
+        } catch (ConnectionException | \JsonException $exception) {
             return $this->unavailable();
         }
     }
 
-    private function result(string $state, string $message, array $rows = [], bool $partial = false): array
-    {
+    private function result(string $state, string $message, array $rows = [], bool $partial = false): array {
         return compact('state', 'message', 'rows', 'partial');
     }
 
-    private function unavailable(): array
-    {
+    private function unavailable(): array {
         return $this->result('unavailable', 'The Class Schedule service could not supply a valid timetable. Try again later.');
     }
 }
