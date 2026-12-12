@@ -514,6 +514,56 @@
                 </p>
             @endforelse
         </div>
+        @if($user->role === 'student' && isset($studentTimetable))
+            <div class="card">
+                <h2>Student timetable</h2>
+                <p class="muted">
+                    Confirmed enrollments matched with current active class schedules.
+                    Times are shown as supplied by the Class Schedule service.
+                </p>
+
+                <p role="status">{{ $studentTimetable['message'] }}</p>
+
+                @if($studentTimetable['partial'])
+                    <div class="warning" role="alert">
+                        This timetable is incomplete: some schedule details or enrollment pages are missing.
+                    </div>
+                @endif
+
+                @if($studentTimetable['rows'])
+                    <div class="table-wrap">
+                        <table aria-label="Student timetable">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Term</th>
+                                    <th scope="col">Day</th>
+                                    <th scope="col">Start time</th>
+                                    <th scope="col">Class / Course</th>
+                                    <th scope="col">Section</th>
+                                    <th scope="col">Lecturer</th>
+                                    <th scope="col">Classroom</th>
+                                    <th scope="col">Starts from</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($studentTimetable['rows'] as $slot)
+                                    <tr>
+                                        <td>Year {{ $slot['study_year'] }}, Semester {{ $slot['semester'] }}</td>
+                                        <td>{{ $slot['day'] }}</td>
+                                        <td>{{ $slot['start_time'] }}</td>
+                                        <td>{{ $slot['class_name'] }}</td>
+                                        <td>{{ $slot['section'] }}</td>
+                                        <td>{{ $slot['lecturer_name'] }}</td>
+                                        <td>{{ $slot['classroom'] }}</td>
+                                        <td>{{ $slot['start_date'] }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+        @endif
         <div class="card">
             <h2>
                 Linked university records
