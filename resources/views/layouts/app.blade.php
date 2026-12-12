@@ -709,6 +709,111 @@
                 white-space: nowrap;
             }
 
+            /* =========================================================
+   WEEKLY TIMETABLE
+   ========================================================= */
+
+            .timetable-scroll {
+                width: 100%;
+                overflow-x: auto;
+                margin-top: 20px;
+            }
+
+            .timetable {
+                min-width: 1100px;
+                border: 1px solid #d5dce5;
+                border-radius: 6px;
+                overflow: hidden;
+                background: white;
+            }
+
+            .timetable-row {
+                display: grid;
+                grid-template-columns: 110px minmax(0, 1fr);
+                border-bottom: 1px solid #d5dce5;
+            }
+
+            .timetable-row:last-child {
+                border-bottom: none;
+            }
+
+            .day-label {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 12px 8px;
+                background: #e6ecf3;
+                font-weight: 600;
+                border-right: 1px solid #d5dce5;
+                text-align: center;
+            }
+
+            .hour-labels {
+                display: grid;
+                background: #f5f7fa;
+            }
+
+            .hour-label {
+                padding: 12px 4px;
+                text-align: center;
+                border-right: 1px solid #d5dce5;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .hour-label:last-child {
+                border-right: none;
+            }
+
+            .day-slots {
+                display: grid;
+                grid-auto-flow: row dense;
+                gap: 6px 0;
+                min-height: 100px;
+                padding: 6px 0;
+
+                background-image: linear-gradient(
+                    to right,
+                    #d5dce5 1px,
+                    transparent 1px
+                    );
+            }
+
+            .class-block {
+                margin: 0 3px;
+                padding: 10px 8px;
+                border-radius: 5px;
+                background: #2563a6;
+                color: white;
+                text-align: center;
+                overflow: hidden;
+                overflow-wrap: anywhere;
+                font-size: 13px;
+                line-height: 1.4;
+                min-height: 75px;
+            }
+
+            .class-block strong {
+                display: block;
+                margin-bottom: 4px;
+            }
+
+            .class-block p {
+                margin: 4px 0;
+            }
+
+            .class-block small {
+                display: block;
+                margin-top: 4px;
+                opacity: 0.9;
+            }
+
+            .timetable-empty {
+                padding: 30px;
+                text-align: center;
+                color: #64748b;
+            }
+
         </style>
 
     </head>
