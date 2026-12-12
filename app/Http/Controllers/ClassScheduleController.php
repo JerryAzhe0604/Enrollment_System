@@ -47,7 +47,8 @@ class ClassScheduleController extends Controller {
         $schedules = $query
                 ->orderBy('start_date')
                 ->orderBy('start_time')
-                ->get();
+                ->paginate(9)
+                ->withQueryString();
 
         return view(
                 'class_schedules.index',

@@ -35,7 +35,10 @@ class ClassController extends Controller {
             $query->where('section', $request->input('section'));
         }
 
-        $classes = $query->get();
+        $classes = $query
+                ->orderBy('class_id')
+                ->paginate(9)
+                ->withQueryString();
 
         return view('classes.index', compact('classes'));
     }

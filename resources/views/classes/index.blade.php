@@ -320,6 +320,64 @@
 
     </table>
 
+    @if ($classes->hasPages())
+
+    <div class="pagination-container">
+
+        {{-- Previous --}}
+        @if ($classes->onFirstPage())
+        <span class="pagination-disabled">
+            Previous
+        </span>
+        @else
+        <a href="{{ $classes->previousPageUrl() }}"
+           class="pagination-button">
+            Previous
+        </a>
+        @endif
+
+
+        {{-- Page Numbers --}}
+        @for ($page = 1; $page <= $classes->lastPage(); $page++)
+
+        @if ($page == $classes->currentPage())
+
+        <span class="pagination-active">
+            {{ $page }}
+        </span>
+
+        @else
+
+        <a href="{{ $classes->url($page) }}"
+           class="pagination-button">
+            {{ $page }}
+        </a>
+
+        @endif
+
+        @endfor
+
+
+        {{-- Next --}}
+        @if ($classes->hasMorePages())
+
+        <a href="{{ $classes->nextPageUrl() }}"
+           class="pagination-button">
+            Next
+        </a>
+
+        @else
+
+        <span class="pagination-disabled">
+            Next
+        </span>
+
+        @endif
+
+    </div>
+
+    @endif
+
 </div>
 
 @endsection

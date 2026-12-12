@@ -376,6 +376,69 @@
 
     </table>
 
+    {{-- Pagination --}}
+    @if ($schedules->hasPages())
+
+    <div class="pagination-container">
+
+        {{-- Previous --}}
+        @if ($schedules->onFirstPage())
+
+        <span class="pagination-disabled">
+            Previous
+        </span>
+
+        @else
+
+        <a href="{{ $schedules->previousPageUrl() }}"
+           class="pagination-button">
+            Previous
+        </a>
+
+        @endif
+
+
+        {{-- Page Numbers --}}
+        @for ($page = 1; $page <= $schedules->lastPage(); $page++)
+
+        @if ($page == $schedules->currentPage())
+
+        <span class="pagination-active">
+            {{ $page }}
+        </span>
+
+        @else
+
+        <a href="{{ $schedules->url($page) }}"
+           class="pagination-button">
+            {{ $page }}
+        </a>
+
+        @endif
+
+        @endfor
+
+
+        {{-- Next --}}
+        @if ($schedules->hasMorePages())
+
+        <a href="{{ $schedules->nextPageUrl() }}"
+           class="pagination-button">
+            Next
+        </a>
+
+        @else
+
+        <span class="pagination-disabled">
+            Next
+        </span>
+
+        @endif
+
+    </div>
+
+    @endif
+
 </div>
 
 @endsection
