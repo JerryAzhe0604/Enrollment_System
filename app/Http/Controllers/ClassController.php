@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\ClassModel;
 use App\Models\CourseModel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 // Command Pattern
 use App\Commands\CreateClassCommand;
 use App\Commands\UpdateClassCommand;
 use App\Commands\DeleteClassCommand;
-use App\Models\User;
+use Illuminate\Http\Client\ConnectionException;
 
 class ClassController extends Controller {
 
@@ -41,10 +43,8 @@ class ClassController extends Controller {
     public function create() {
         $courses = CourseModel::orderBy('course_code')->get();
 
-        $lecturers = User::where('role', 'lecturer')
-                ->where('account_status', 'active')
-                ->orderBy('name')
-                ->get();
+        // Consume User Management Web Service
+        $lecturers = $this->getLecturersFromUserService();
 
         return view('classes.create', compact('courses', 'lecturers'));
     }
@@ -112,10 +112,8 @@ class ClassController extends Controller {
 
         $courses = CourseModel::orderBy('course_code')->get();
 
-        $lecturers = User::where('role', 'lecturer')
-                ->where('account_status', 'active')
-                ->orderBy('name')
-                ->get();
+        // Consume User Management Web Service
+        $lecturers = $this->getLecturersFromUserService();
 
         return view('classes.edit', compact(
                         'class',
@@ -155,16 +153,11 @@ class ClassController extends Controller {
          * Regenerate the class group only when:
          * 1. Course changes, OR
          * 2. Section changes
-         *
-         * Example:
-         * Practical P2 -> Tutorial
-         * System automatically assigns T1, T2, T3...
          */
         if (
                 $class->section !== $validated['section'] ||
                 $class->course_id != $validated['course_id']
         ) {
-
             // Determine group prefix
             $prefix = match ($validated['section']) {
                 'Lecture' => 'L',
@@ -210,5 +203,48 @@ class ClassController extends Controller {
         return redirect()
                         ->route('classes.index')
                         ->with('success', 'Class deleted successfully.');
+    }
+
+    // Get active lecturers from User Management Web Service
+    private function getLecturersFromUserService() {
+        $requestId = (string) Str::uuid();
+
+        $url = config('class_management_services.user_service.url');
+        $token = config('class_management_services.user_service.token');
+
+        try {
+            $response = Http::withToken($token)
+                    ->acceptJson()
+                    ->timeout(5)
+                    ->get(
+                            $url . '/api/users/lecturers',
+                            [
+                                'requestID' => $requestId,
+                            ]
+                    );
+        } catch (ConnectionException $exception) {
+            abort(
+                    503,
+                    'User Management Web Service is unavailable.'
+            );
+        }
+
+        if (!$response->successful()) {
+            abort(
+                    503,
+                    'User Management Web Service returned an error.'
+            );
+        }
+
+        $result = $response->json();
+
+        if (($result['status'] ?? null) !== 'S') {
+            abort(
+                    503,
+                    'Unable to retrieve lecturers from User Management Web Service.'
+            );
+        }
+
+        return collect($result['data'] ?? []);
     }
 }

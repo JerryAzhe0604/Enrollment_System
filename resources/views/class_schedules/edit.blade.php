@@ -46,18 +46,15 @@
 
                 @foreach ($classes as $class)
 
-                <option value="{{ $class->class_id }}"
-                        data-section="{{ $class->section }}"
-                        {{ old('class_id', $schedule->class_id) == $class->class_id
+                <option value="{{ $class['class_id'] }}"
+                        data-section="{{ $class['section'] }}"
+                        {{ old('class_id', $schedule->class_id) == $class['class_id']
                     ? 'selected'
                     : '' }}>
 
-                    {{ $class->course->course_code }}
+                    {{ $class['class_name'] }}
                     -
-                    {{ $class->course->course_name }}
-                    -
-                    {{ $class->section }}
-                    {{ $class->class_group }}
+                    {{ $class['section'] }}
 
                 </option>
 

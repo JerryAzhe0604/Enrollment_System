@@ -169,9 +169,9 @@
                 <option value="">-- Select Lecturer --</option>
 
                 @foreach ($lecturers as $lecturer)
-                <option value="{{ $lecturer->id }}"
-                        {{ old('lecturer_id') == $lecturer->id ? 'selected' : '' }}>
-                    {{ $lecturer->name }} ({{ $lecturer->university_id }})
+                <option value="{{ $lecturer['id'] }}"
+                        {{ old('lecturer_id') == $lecturer['id'] ? 'selected' : '' }}>
+                    ID: {{ $lecturer['id'] }} - {{ $lecturer['name'] }}
                 </option>
                 @endforeach
 

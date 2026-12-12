@@ -7,6 +7,9 @@ use App\Models\ClassModel;
 use App\Strategies\ScheduleContext;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Illuminate\Http\Client\ConnectionException;
 
 class ClassScheduleController extends Controller {
 
@@ -296,12 +299,43 @@ class ClassScheduleController extends Controller {
      */
 
     private function getActiveClasses() {
-        return ClassModel::with('course')
+        $url = config(
+                'class_management_services.class_service.url'
+        );
+
+        $token = config(
+                'class_management_services.class_service.token'
+        );
+
+        try {
+            $response = Http::withToken($token)
+                    ->acceptJson()
+                    ->withHeaders([
+                        'X-Request-ID' => (string) Str::uuid(),
+                    ])
+                    ->timeout(5)
+                    ->get(
+                            $url . '/api/classes'
+                    );
+        } catch (ConnectionException $exception) {
+            abort(
+                    503,
+                    'Class Management Web Service is unavailable.'
+            );
+        }
+
+        if (!$response->successful()) {
+            abort(
+                    503,
+                    'Class Management Web Service returned an error.'
+            );
+        }
+
+        $classes = $response->json('data', []);
+
+        return collect($classes)
                         ->where('status', 'Active')
-                        ->orderBy('course_id')
-                        ->orderBy('section')
-                        ->orderBy('class_group')
-                        ->get();
+                        ->values();
     }
 
     /*
