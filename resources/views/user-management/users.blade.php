@@ -12,7 +12,7 @@
             <a class="btn" href="{{ route('users.create') }}">
                 Create account
             </a>
-            <form method="GET" action="{{ route('users.index') }}" class="actions">
+            <form method="GET" action="{{ route('users.index') }}" class="filter-form">
                 <div>
                     <label for="search">
                         Name, email or university ID
@@ -54,12 +54,10 @@
                         @endforeach
                     </select>
                 </div>
-                <button>
-                    Filter
-                </button>
-                <a href="{{ route('users.index') }}">
-                    Clear
-                </a>
+                <div class="filter-actions">
+                    <button type="submit">Filter</button>
+                    <a href="{{ route('users.index') }}">Clear</a>
+                </div>
             </form>
             <div class="table-wrap">
                 <table>
@@ -323,7 +321,7 @@
                         Applies only when the selected role is Student.
                     </p>
                     <input type="hidden" name="enrollment_eligible" value="0">
-                    <label>
+                    <label class="check-label">
                         <input
                             type="checkbox"
                             name="enrollment_eligible"
@@ -340,9 +338,7 @@
                         name="eligibility_reason"
                         maxlength="500"
                         rows="3"
-                    >
-                        {{ old('eligibility_reason',$user->eligibility_reason) }}
-                    </textarea>
+                    >{{ old('eligibility_reason',$user->eligibility_reason) }}</textarea>
                 </fieldset>
                 <div class="field" style="margin-top:18px">
                     <label for="change_reason">
@@ -354,9 +350,7 @@
                         maxlength="500"
                         rows="3"
                         @required($editing)
-                    >
-                        {{ old('change_reason') }}
-                    </textarea>
+                    >{{ old('change_reason') }}</textarea>
                 </div>
                 <div class="actions">
                     <button>
@@ -468,7 +462,7 @@
                 <form
                     method="POST"
                     action="{{ route('users.status',$user) }}"
-                    class="actions"
+                    class="status-form"
                     onsubmit="return confirm('Change account status? Records will be retained.');"
                 >
                     @csrf
