@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ClassModel;
 use App\Models\CourseModel;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -98,8 +99,25 @@ class ClassController extends Controller {
         $validated['class_group'] = $prefix . $groupNumber;
 
         // Command Pattern
+// Command Pattern
         $command = new CreateClassCommand($validated);
         $command->execute();
+
+// Audit Log
+        $course = CourseModel::find($validated['course_id']);
+
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'user_name' => auth()->user()->name,
+            'role' => auth()->user()->role,
+            'action' => 'CREATE',
+            'module' => 'Class Management',
+            'description' =>
+            'Created class ' .
+            $course->course_code . ' - ' .
+            $validated['section'] . ' ' .
+            $validated['class_group'],
+        ]);
 
         return redirect()
                         ->route('classes.index')
