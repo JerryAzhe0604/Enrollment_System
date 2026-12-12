@@ -167,4 +167,30 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('courseId')
             ->whereIn('section', ['Lecture', 'Practical', 'Tutorial'])
             ->name('enrollment.timeslots');
+
+    Route::post(
+                    '/enrollment/classes/{classId}/reserve',
+                    [EnrollmentController::class, 'reserve']
+            )
+            ->whereNumber('classId')
+            ->name('enrollment.reserve');
+
+    Route::delete(
+                    '/enrollment/classes/{classId}/reservation',
+                    [EnrollmentController::class, 'remove']
+            )
+            ->whereNumber('classId')
+            ->name('enrollment.remove');
+
+    Route::middleware('auth')->group(function () {
+        Route::get('/enrollment/review', [
+            \App\Http\Controllers\EnrollmentReviewController::class,
+            'show',
+        ])->name('enrollment.review');
+
+        Route::post('/enrollment/confirm', [
+            \App\Http\Controllers\EnrollmentReviewController::class,
+            'confirm',
+        ])->name('enrollment.confirm');
+    });
 });

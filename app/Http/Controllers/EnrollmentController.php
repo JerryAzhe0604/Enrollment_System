@@ -14,7 +14,7 @@ class EnrollmentController extends Controller {
     }
 
     public function index(Request $request) {
-        $data = $this->enrollmentFacade->getEnrollmentOverview(
+        $data = $this->enrollmentFacade->getEnrollmentDashboard(
                 $request->user()
         );
 
@@ -42,5 +42,34 @@ class EnrollmentController extends Controller {
         );
 
         return view('enrollment.timeslots', $data);
+    }
+
+    public function reserve(Request $request, int $classId) {
+        $result = $this->enrollmentFacade->reserveSeat(
+                $request->user(),
+                $classId
+        );
+
+        return redirect()->route('enrollment.timeslots', [
+                    'courseId' => $result['course_id'],
+                    'section' => $result['section'],
+                ])->with('success', 'Class reservation saved.');
+    }
+
+    public function remove(Request $request, int $classId) {
+        $result = $this->enrollmentFacade->removeReservation(
+                $request->user(),
+                $classId
+        );
+        if ($request->boolean('return_to_overview')) {
+            return redirect()
+                            ->route('enrollment.index')
+                            ->with('success', 'Class reservation removed.');
+        }
+
+        return redirect()->route('enrollment.timeslots', [
+                    'courseId' => $result['course_id'],
+                    'section' => $result['section'],
+                ])->with('success', 'Class reservation removed.');
     }
 }
