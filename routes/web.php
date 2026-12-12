@@ -6,6 +6,7 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\ClassScheduleController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\AuditLogController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -14,7 +15,7 @@ Route::get('/', function () {
 // Course Management: viewing
 Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/courses', [CourseController::class, 'index'])
-        ->name('courses.index');
+            ->name('courses.index');
 });
 
 // Course Management: administration
@@ -24,28 +25,28 @@ Route::middleware([
     'admin',
 ])->group(function () {
     Route::get('/courses/create', [CourseController::class, 'create'])
-        ->name('courses.create');
+            ->name('courses.create');
 
     Route::post('/courses', [CourseController::class, 'store'])
-        ->name('courses.store');
+            ->name('courses.store');
 
     Route::get('/courses/{id}/edit', [CourseController::class, 'edit'])
-        ->whereNumber('id')
-        ->name('courses.edit');
+            ->whereNumber('id')
+            ->name('courses.edit');
 
     Route::put('/courses/{id}', [CourseController::class, 'update'])
-        ->whereNumber('id')
-        ->name('courses.update');
+            ->whereNumber('id')
+            ->name('courses.update');
 
     Route::delete('/courses/{id}', [CourseController::class, 'delete'])
-        ->whereNumber('id')
-        ->name('courses.delete');
+            ->whereNumber('id')
+            ->name('courses.delete');
 });
 
 // Class Management: viewing
 Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/classes', [ClassController::class, 'index'])
-        ->name('classes.index');
+            ->name('classes.index');
 });
 
 // Class Management: administration
@@ -55,29 +56,32 @@ Route::middleware([
     'admin',
 ])->group(function () {
     Route::get('/classes/create', [ClassController::class, 'create'])
-        ->name('classes.create');
+            ->name('classes.create');
 
     Route::post('/classes', [ClassController::class, 'store'])
-        ->name('classes.store');
+            ->name('classes.store');
 
     Route::get('/classes/{id}/edit', [ClassController::class, 'edit'])
-        ->whereNumber('id')
-        ->name('classes.edit');
+            ->whereNumber('id')
+            ->name('classes.edit');
 
     Route::put('/classes/{id}', [ClassController::class, 'update'])
-        ->whereNumber('id')
-        ->name('classes.update');
+            ->whereNumber('id')
+            ->name('classes.update');
 
     Route::delete('/classes/{id}', [ClassController::class, 'delete'])
-        ->whereNumber('id')
-        ->name('classes.delete');
+            ->whereNumber('id')
+            ->name('classes.delete');
 
     Route::put('/classes/{id}/reactivate', [
-        ClassController::class,
-        'reactivate',
-    ])
-        ->whereNumber('id')
-        ->name('classes.reactivate');
+                ClassController::class,
+                'reactivate',
+            ])
+            ->whereNumber('id')
+            ->name('classes.reactivate');
+
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])
+            ->name('audit-logs.index');
 });
 
 // Class Schedule Management: viewing
@@ -110,42 +114,42 @@ Route::middleware([
     ])->name('class-schedules.store');
 
     Route::get('/class-schedules/{id}/edit', [
-        ClassScheduleController::class,
-        'edit',
-    ])
-        ->whereNumber('id')
-        ->name('class-schedules.edit');
+                ClassScheduleController::class,
+                'edit',
+            ])
+            ->whereNumber('id')
+            ->name('class-schedules.edit');
 
     Route::put('/class-schedules/{id}', [
-        ClassScheduleController::class,
-        'update',
-    ])
-        ->whereNumber('id')
-        ->name('class-schedules.update');
+                ClassScheduleController::class,
+                'update',
+            ])
+            ->whereNumber('id')
+            ->name('class-schedules.update');
 
     Route::delete('/class-schedules/{id}', [
-        ClassScheduleController::class,
-        'delete',
-    ])
-        ->whereNumber('id')
-        ->name('class-schedules.delete');
+                ClassScheduleController::class,
+                'delete',
+            ])
+            ->whereNumber('id')
+            ->name('class-schedules.delete');
 });
 
 // User Management
 Route::get('/login', [UserController::class, 'loginForm'])
-    ->name('login');
+        ->name('login');
 
 Route::post('/login', [UserController::class, 'login'])
-    ->middleware('throttle:10,1')
-    ->name('login.store');
+        ->middleware('throttle:10,1')
+        ->name('login.store');
 
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [UserController::class, 'forgotForm'])
-        ->name('password.request');
+            ->name('password.request');
 
     Route::post('/forgot-password', [UserController::class, 'sendReset'])
-        ->middleware('throttle:6,1')
-        ->name('password.email');
+            ->middleware('throttle:6,1')
+            ->name('password.email');
 
     Route::get('/reset-password/{token}', [
         UserController::class,
@@ -153,60 +157,60 @@ Route::middleware('guest')->group(function () {
     ])->name('password.reset');
 
     Route::post('/reset-password', [UserController::class, 'resetPassword'])
-        ->middleware('throttle:6,1')
-        ->name('password.update');
+            ->middleware('throttle:6,1')
+            ->name('password.update');
 });
 
 Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::post('/logout', [UserController::class, 'logout'])
-        ->name('logout');
+            ->name('logout');
 
     Route::get('/account', [UserController::class, 'profile'])
-        ->name('account.home');
+            ->name('account.home');
 
     Route::get('/profile', [UserController::class, 'profile'])
-        ->name('profile.edit');
+            ->name('profile.edit');
 
     Route::patch('/profile', [UserController::class, 'updateProfile'])
-        ->name('profile.update');
+            ->name('profile.update');
 
     Route::put('/profile/password', [
-        UserController::class,
-        'changePassword',
-    ])
-        ->middleware('throttle:6,1')
-        ->name('profile.password');
+                UserController::class,
+                'changePassword',
+            ])
+            ->middleware('throttle:6,1')
+            ->name('profile.password');
 
     Route::get('/account-history', [UserController::class, 'history'])
-        ->name('history.index');
+            ->name('history.index');
 
     Route::get('/users', [UserController::class, 'index'])
-        ->name('users.index');
+            ->name('users.index');
 
     Route::get('/users/create', [UserController::class, 'create'])
-        ->name('users.create');
+            ->name('users.create');
 
     Route::post('/users', [UserController::class, 'store'])
-        ->name('users.store');
+            ->name('users.store');
 
     Route::get('/users/{user}', [UserController::class, 'show'])
-        ->whereNumber('user')
-        ->name('users.show');
+            ->whereNumber('user')
+            ->name('users.show');
 
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])
-        ->whereNumber('user')
-        ->name('users.edit');
+            ->whereNumber('user')
+            ->name('users.edit');
 
     Route::put('/users/{user}', [UserController::class, 'update'])
-        ->whereNumber('user')
-        ->name('users.update');
+            ->whereNumber('user')
+            ->name('users.update');
 
     Route::patch('/users/{user}/status', [
-        UserController::class,
-        'changeStatus',
-    ])
-        ->whereNumber('user')
-        ->name('users.status');
+                UserController::class,
+                'changeStatus',
+            ])
+            ->whereNumber('user')
+            ->name('users.status');
 
     Route::middleware('auth')->group(function () {
         Route::get('/dashboard', function () {
@@ -226,33 +230,33 @@ Route::middleware([
     ])->name('enrollment.index');
 
     Route::get('/enrollment/courses/{courseId}', [
-        EnrollmentController::class,
-        'course',
-    ])
-        ->whereNumber('courseId')
-        ->name('enrollment.course');
+                EnrollmentController::class,
+                'course',
+            ])
+            ->whereNumber('courseId')
+            ->name('enrollment.course');
 
     Route::get(
-        '/enrollment/courses/{courseId}/timeslots/{section}',
-        [EnrollmentController::class, 'timeslots']
-    )
-        ->whereNumber('courseId')
-        ->whereIn('section', ['Lecture', 'Practical', 'Tutorial'])
-        ->name('enrollment.timeslots');
+                    '/enrollment/courses/{courseId}/timeslots/{section}',
+                    [EnrollmentController::class, 'timeslots']
+            )
+            ->whereNumber('courseId')
+            ->whereIn('section', ['Lecture', 'Practical', 'Tutorial'])
+            ->name('enrollment.timeslots');
 
     Route::post('/enrollment/classes/{classId}/reserve', [
-        EnrollmentController::class,
-        'reserve',
-    ])
-        ->whereNumber('classId')
-        ->name('enrollment.reserve');
+                EnrollmentController::class,
+                'reserve',
+            ])
+            ->whereNumber('classId')
+            ->name('enrollment.reserve');
 
     Route::delete('/enrollment/classes/{classId}/reservation', [
-        EnrollmentController::class,
-        'remove',
-    ])
-        ->whereNumber('classId')
-        ->name('enrollment.remove');
+                EnrollmentController::class,
+                'remove',
+            ])
+            ->whereNumber('classId')
+            ->name('enrollment.remove');
 
     Route::get('/enrollment/review', [
         \App\Http\Controllers\EnrollmentReviewController::class,

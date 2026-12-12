@@ -92,6 +92,19 @@
         </a>
     </div>
 
+    <div class="card">
+        <h2>Audit Logs</h2>
+
+        <p style="margin: 10px 0 20px;">
+            View recorded Class Management activities.
+        </p>
+
+        <a href="{{ route('audit-logs.index') }}"
+           class="btn btn-primary">
+            View Audit Logs
+        </a>
+    </div>
+
 
     {{-- LECTURER --}}
     @elseif(auth()->user()->role === 'lecturer')
