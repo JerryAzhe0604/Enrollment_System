@@ -16,12 +16,14 @@ class EnrollmentConfirmationService {
 
     public function __construct(
             private EnrollmentFacade $facade,
-            private EnrollmentMockDriver $driver
+            private EnrollmentDataService $driver
     ) {
         
     }
 
     private function planKey(User $student): array {
+        $this->driver->assertStudentContext($student);
+
         return [
             'student_id' => $student->id,
             ...$this->driver->getStudentTerm(),
@@ -186,7 +188,7 @@ class EnrollmentConfirmationService {
 
         $issues = [];
 
-        if (!$student->enrollment_eligible) {
+        if (!$overview['enrollment_eligible']) {
             $issues[] = 'Your account is restricted from enrolling.';
         }
 

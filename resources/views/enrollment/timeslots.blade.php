@@ -338,8 +338,8 @@ $totalHours = $endHour - $startHour;
                         </p>
 
                         <p>
-                            Seats:
-                            {{ $slot['available_seats'] }}
+                            Seats taken:
+                            {{ $slot['occupied_seats'] }}
                             / {{ $slot['capacity'] }}
                         </p>
 
