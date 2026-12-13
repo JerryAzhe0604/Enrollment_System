@@ -39,7 +39,11 @@ class ClassServiceController extends Controller {
         });
 
         return response()->json([
-                    'data' => $data,
+            'requestID' => $request->header('X-Request-ID'),
+            'status' => 'S',
+            'timeStamp' => now('UTC')->format('Y-m-d H:i:s'),
+            'message' => 'Classes retrieved successfully.',
+            'data' => $data,
         ]);
     }
 }
