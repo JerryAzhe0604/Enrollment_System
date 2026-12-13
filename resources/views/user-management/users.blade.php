@@ -188,18 +188,24 @@ $selectedSemester = old('student_semester', $user->student_semester);
                     >
             </div>
             <div class="field">
-                <label for="university_id">
-                    Student / staff ID
+                <label for="university_id" id="university_id_label">
+                    {{ $selectedRole === 'student' ? 'Student ID' : 'Staff ID (optional)' }}
                 </label>
                 <input
                     id="university_id"
                     name="university_id"
-                    maxlength="40"
+                    maxlength="{{ $selectedRole === 'student' ? 10 : 40 }}"
                     value="{{ old('university_id',$user->university_id) }}"
-                    required
+                    aria-describedby="university_id_help"
+                    @if($selectedRole === 'student')
+                        pattern="[0-9]{2}[A-Z]{3}[0-9]{5}"
+                        required
+                    @endif
                     >
-                <small class="muted">
-                    Letters, numbers, underscores and hyphens.
+                <small class="muted" id="university_id_help">
+                    {{ $selectedRole === 'student'
+                        ? 'Required: 2 digits, 3 uppercase letters and 5 digits, for example 25WMR03240.'
+                        : 'Optional Staff ID. Letters, numbers, underscores and hyphens are allowed.' }}
                 </small>
             </div>
             <div class="field">
@@ -248,7 +254,7 @@ $selectedSemester = old('student_semester', $user->student_semester);
                 {{ $editing ? 'Assign a new password (optional)' : 'Account password' }}
             </legend>
             <p class="muted">
-                {{ $editing ? 'Leave both fields blank to keep the existing password. Accounts without an assigned password need one before activation.' : 'Use 15 to 64 characters. Spaces and passphrases are allowed. Give the user their login details privately.' }}
+                {{ $editing ? 'Leave both fields blank to keep the existing password. Accounts without an assigned password need one before activation.' : 'Use 8 to 15 characters with at least one uppercase letter and one symbol, such as !, @ or #. Give the user their login details privately.' }}
             </p>
             <div class="grid">
                 <div class="field">
@@ -259,8 +265,10 @@ $selectedSemester = old('student_semester', $user->student_semester);
                         id="password"
                         name="password"
                         type="password"
-                        minlength="15"
-                        maxlength="64"
+                        minlength="8"
+                        maxlength="15"
+                        pattern="(?=.*[A-Z])(?=.*[\p{P}\p{S}]).{8,15}"
+                        title="Use 8 to 15 characters with at least one uppercase letter and one symbol, such as !, @ or #."
                         autocomplete="new-password"
                         @required(!$editing)
                         >
@@ -273,8 +281,10 @@ $selectedSemester = old('student_semester', $user->student_semester);
                         id="password_confirmation"
                         name="password_confirmation"
                         type="password"
-                        minlength="15"
-                        maxlength="64"
+                        minlength="8"
+                        maxlength="15"
+                        pattern="(?=.*[A-Z])(?=.*[\p{P}\p{S}]).{8,15}"
+                        title="Use 8 to 15 characters with at least one uppercase letter and one symbol, such as !, @ or #."
                         autocomplete="new-password"
                         @required(!$editing)
                         >
@@ -368,6 +378,9 @@ $selectedSemester = old('student_semester', $user->student_semester);
         const fields = document.getElementById('student-fields');
         const year = document.getElementById('student_year');
         const semester = document.getElementById('student_semester');
+        const universityId = document.getElementById('university_id');
+        const idLabel = document.getElementById('university_id_label');
+        const idHelp = document.getElementById('university_id_help');
 
         function updateStudentFields() {
             const student = role.value === 'student';
@@ -375,8 +388,25 @@ $selectedSemester = old('student_semester', $user->student_semester);
             fields.disabled = !student;
             year.required = student;
             semester.required = student;
+            universityId.required = student;
+            universityId.maxLength = student ? 10 : 40;
+            idLabel.textContent = student ? 'Student ID' : 'Staff ID (optional)';
+            idHelp.textContent = student
+                ? 'Required: 2 digits, 3 uppercase letters and 5 digits, for example 25WMR03240.'
+                : 'Optional Staff ID. Letters, numbers, underscores and hyphens are allowed.';
+            if (student) {
+                universityId.pattern = '[0-9]{2}[A-Z]{3}[0-9]{5}';
+                universityId.value = universityId.value.toUpperCase();
+            } else {
+                universityId.removeAttribute('pattern');
+            }
         }
 
+        universityId.addEventListener('input', () => {
+            if (role.value === 'student') {
+                universityId.value = universityId.value.toUpperCase();
+            }
+        });
         role.addEventListener('change', updateStudentFields);
         updateStudentFields();
     })();

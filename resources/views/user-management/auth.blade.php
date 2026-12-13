@@ -83,7 +83,7 @@
     <p><a href="{{ route('login') }}">Back to sign in</a></p>
     @else
     <h2>Choose a password</h2>
-    <p class="muted">Use 15 to 64 characters. Spaces and passphrases are allowed.</p>
+    <p class="muted">Use 8 to 15 characters with at least one uppercase letter and one symbol, such as !, @ or #.</p>
 
     <form method="POST" action="{{ route('password.update') }}">
         @csrf
@@ -108,8 +108,10 @@
                 type="password"
                 name="password"
                 autocomplete="new-password"
-                minlength="15"
-                maxlength="64"
+                minlength="8"
+                maxlength="15"
+                pattern="(?=.*[A-Z])(?=.*[\p{P}\p{S}]).{8,15}"
+                title="Use 8 to 15 characters with at least one uppercase letter and one symbol, such as !, @ or #."
                 required
                 >
         </div>
@@ -121,8 +123,10 @@
                 type="password"
                 name="password_confirmation"
                 autocomplete="new-password"
-                minlength="15"
-                maxlength="64"
+                minlength="8"
+                maxlength="15"
+                pattern="(?=.*[A-Z])(?=.*[\p{P}\p{S}]).{8,15}"
+                title="Use 8 to 15 characters with at least one uppercase letter and one symbol, such as !, @ or #."
                 required
                 >
         </div>

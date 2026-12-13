@@ -640,7 +640,7 @@ class UserManagement implements SplSubject {
         return [
             'name' => $data['name'],
             'email' => strtolower(trim($data['email'])),
-            'university_id' => strtoupper(trim($data['university_id'])),
+            'university_id' => $data['university_id'] ?? null,
             'phone' => $data['phone'] ?? null,
             'role' => $data['role'],
             'student_year' => $student ? (int) $data['student_year'] : null,
@@ -804,7 +804,9 @@ class UserManagement implements SplSubject {
         $creating = $target === null;
         $id = $target?->id;
         $input['email'] = strtolower(trim((string) ($input['email'] ?? '')));
-        $input['university_id'] = strtoupper(trim((string) ($input['university_id'] ?? '')));
+        $universityId = strtoupper(trim((string) ($input['university_id'] ?? '')));
+        $input['university_id'] = $universityId !== '' ? $universityId : null;
+        $student = ($input['role'] ?? null) === 'student';
         return Validator::make($input, [
                     'change_reason' => [
                         $creating ? 'nullable' : 'required',
@@ -823,10 +825,11 @@ class UserManagement implements SplSubject {
                         Rule::unique('users')->ignore($id),
                     ],
                     'university_id' => [
-                        'required',
+                        Rule::requiredIf($student),
+                        'nullable',
                         'string',
                         'max:40',
-                        'regex:/^[A-Za-z0-9_-]+$/',
+                        $student ? 'regex:/^[0-9]{2}[A-Z]{3}[0-9]{5}$/' : 'regex:/^[A-Za-z0-9_-]+$/',
                         Rule::unique('users')->ignore($id),
                     ],
                     'phone' => [
@@ -878,6 +881,12 @@ class UserManagement implements SplSubject {
                         'string',
                         'max:500',
                     ],
+                ], [
+                    'university_id.required' => 'A Student ID is required for Student accounts.',
+                    'university_id.regex' => $student
+                        ? 'Student ID must contain 2 digits, 3 uppercase letters and 5 digits, for example 25WMR03240.'
+                        : 'Staff ID may contain only letters, numbers, underscores and hyphens.',
+                    'university_id.unique' => 'This Student or Staff ID is already in use.',
                 ])->validate();
     }
 
@@ -885,8 +894,8 @@ class UserManagement implements SplSubject {
         return [
             'string',
             'confirmed',
-            'max:64',
-            PasswordRule::min(15),
+            'max:15',
+            PasswordRule::min(8),
             function (
                     string $attribute,
                     mixed $value,
@@ -895,8 +904,14 @@ class UserManagement implements SplSubject {
                 if (!is_string($value)) {
                     return;
                 }
-                if (str_contains($value, chr(0))) {
-                    $fail('Passwords cannot contain null characters.');
+                if (!preg_match('/[A-Z]/', $value)) {
+                    $fail('The password must contain at least one uppercase letter.');
+                }
+                if (!preg_match('/[\p{P}\p{S}]/u', $value)) {
+                    $fail('The password must contain at least one symbol, such as !, @ or #.');
+                }
+                if (preg_match('/[\x00\r\n]/', $value)) {
+                    $fail('Passwords cannot contain null characters or line breaks.');
                 }
                 if (strlen($value) > 72) {
                     $fail('This password is too long. Use a shorter passphrase.');
