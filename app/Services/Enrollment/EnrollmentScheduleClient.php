@@ -13,6 +13,7 @@ use JsonException;
 
 class EnrollmentScheduleClient {
 
+    //web service get class schedule
     public function __construct(private Request $request) {
         
     }

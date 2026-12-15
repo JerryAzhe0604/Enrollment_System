@@ -240,7 +240,7 @@ class EnrollmentConfirmationService {
             }
 
             $required = $this->driver->getRequiredSections(
-                    $course->course_code
+                    (int) $course->course_id
             );
 
             if (!$required) {
@@ -286,7 +286,7 @@ class EnrollmentConfirmationService {
                     !$course || !$class || $class->course_id != $selection->course_id || $class->section !== $selection->section || !in_array(
                             $selection->section,
                             $this->driver->getRequiredSections(
-                                    $course->course_code
+                                    (int) $course->course_id
                             ),
                             true
                     )

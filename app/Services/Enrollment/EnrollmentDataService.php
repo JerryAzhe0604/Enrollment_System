@@ -3,6 +3,7 @@
 namespace App\Services\Enrollment;
 
 use App\Models\ClassScheduleModel;
+use App\Models\ClassModel;
 use App\Models\CourseModel;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -119,15 +120,21 @@ class EnrollmentDataService {
                         ->values();
     }
 
-    public function getRequiredSections(string $courseCode): array {
-        return match ($courseCode) {
-            'BMCS2003', 'BMIT2233', 'BMIT3325', 'BMCS4431'
-            => ['Lecture', 'Practical', 'Tutorial'],
-            'MPU4421', 'MPU1221'
-            => ['Lecture', 'Tutorial'],
-            'COCU4492'
-            => ['Practical', 'Tutorial'],
-            default => [],
-        };
+    //get class type
+    public function getRequiredSections(int $courseId): array {
+        $sectionOrder = [
+            'Lecture' => 0,
+            'Practical' => 1,
+            'Tutorial' => 2,
+        ];
+
+        return ClassModel::query()
+                ->where('course_id', $courseId)
+                ->whereIn('section', array_keys($sectionOrder))
+                ->distinct()
+                ->pluck('section')
+                ->sortBy(fn(string $section) => $sectionOrder[$section])
+                ->values()
+                ->all();
     }
 }

@@ -6,13 +6,15 @@ use App\Services\Enrollment\EnrollmentFacade;
 use Illuminate\Http\Request;
 
 class EnrollmentController extends Controller {
-
+    
+    //Link to Facade
     private EnrollmentFacade $enrollmentFacade;
 
     public function __construct(EnrollmentFacade $enrollmentFacade) {
         $this->enrollmentFacade = $enrollmentFacade;
     }
 
+    //get enrollment dashboard
     public function index(Request $request) {
         $data = $this->enrollmentFacade->getEnrollmentDashboard(
                 $request->user()

@@ -13,12 +13,14 @@ use Illuminate\Validation\ValidationException;
 
 class EnrollmentFacade {
 
+    //get data driver
     private EnrollmentDataService $driver;
 
     public function __construct(EnrollmentDataService $driver) {
         $this->driver = $driver;
     }
 
+    //get dashboard data
     public function getEnrollmentOverview(User $student): array {
         $this->checkStudent($student);
 
@@ -63,7 +65,7 @@ class EnrollmentFacade {
         );
 
         $requiredSections = $this->driver->getRequiredSections(
-                $course->course_code
+                (int) $course->course_id
         );
 
         return [
@@ -248,6 +250,8 @@ class EnrollmentFacade {
         return $firstStart < $secondEnd && $secondStart < $firstEnd;
     }
 
+    //reserve class main flow
+    //row lock for race condition
     public function reserveSeat(User $student, int $classId): array {
         return DB::transaction(function () use ($student, $classId) {
 
@@ -421,7 +425,7 @@ class EnrollmentFacade {
                     $selection->course_id
             );
 
-            $required = $course ? $this->driver->getRequiredSections($course->course_code) : [];
+            $required = $course ? $this->driver->getRequiredSections((int) $course->course_id) : [];
 
             $usable = $class && $schedule && $class->status === 'Active' && $class->lecturer?->role === 'lecturer' && $class->lecturer?->account_status === 'active' && $class->course_id == $selection->course_id && $class->section === $selection->section && in_array($selection->section, $required, true);
 
@@ -454,7 +458,7 @@ class EnrollmentFacade {
 
         foreach ($overview['courses'] as $course) {
             $required = $this->driver->getRequiredSections(
-                    $course->course_code
+                    (int) $course->course_id
             );
 
             $groups = $rows
